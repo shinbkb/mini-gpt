@@ -45,6 +45,13 @@ def test_rope_shapes_and_invalid_inputs():
         apply_rope(torch.randn(1, 1, 2, 7))
 
 
+def test_rope_linear_interpolation_scales_positions():
+    x = torch.randn(1, 2, 8, 16)
+    assert torch.allclose(apply_rope(x, scaling_factor=2.0),
+                          apply_rope(x, offset=0, scaling_factor=2.0))
+    assert not torch.equal(apply_rope(x, scaling_factor=2.0), apply_rope(x))
+
+
 def test_invalid_model_inputs_and_generation():
     model = GPT(tiny_config()).eval()
     with pytest.raises(ValueError):
@@ -54,6 +61,20 @@ def test_invalid_model_inputs_and_generation():
     generated = model.generate(torch.tensor([[1, 2]]), 4, top_k=3,
                                generator=torch.Generator().manual_seed(1))
     assert generated.shape == (1, 6)
+
+
+def test_rope_scaled_long_context_and_cached_logits_match():
+    model = GPT(tiny_config(vocab_size=32, block_size=8, d_model=16, n_heads=2,
+                            d_ff=32, rope_scaling_factor=2.0)).eval()
+    tokens = torch.randint(0, 32, (1, 16))
+    with torch.no_grad():
+        full = model(tokens)
+        cache = None
+        pieces = []
+        for index in range(tokens.shape[1]):
+            logits, cache = model(tokens[:, index:index + 1], use_cache=True, cache=cache)
+            pieces.append(logits)
+    assert torch.allclose(full, torch.cat(pieces, dim=1), atol=1e-5)
 
 
 def test_tiny_batch_overfit():

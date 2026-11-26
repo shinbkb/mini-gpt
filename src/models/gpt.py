@@ -16,6 +16,7 @@ from src.models.transformer import TransformerBlock
 class GPTConfig:
     vocab_size: int = 8000
     block_size: int = 512
+    rope_scaling_factor: float = 1.0
     n_layers: int = 6
     d_model: int = 384
     n_heads: int = 6
@@ -37,6 +38,10 @@ class GPTConfig:
             raise ValueError("RoPE requires an even head dimension")
         if not 0 <= self.dropout < 1:
             raise ValueError("dropout must be in [0, 1)")
+        if self.rope_scaling_factor < 1:
+            raise ValueError("rope_scaling_factor must be >= 1")
+        if int(self.block_size * self.rope_scaling_factor) != self.block_size * self.rope_scaling_factor:
+            raise ValueError("block_size * rope_scaling_factor must be an integer")
         if self.model_type not in {"dense", "moe"}:
             raise ValueError("model_type must be 'dense' or 'moe'")
         if self.model_type == "moe" and (self.n_experts < 2 or not 1 <= self.top_k <= self.n_experts):
@@ -66,6 +71,8 @@ class GPT(nn.Module):
                              auxiliary_loss_coefficient=config.auxiliary_loss_coefficient)
             for _ in range(config.n_layers)
         ])
+        for block in self.blocks:
+            block.attention.rope_scaling_factor = config.rope_scaling_factor
         self.final_norm = RMSNorm(config.d_model)
         self.lm_head = nn.Linear(config.d_model, config.vocab_size, bias=False)
         if config.tie_weights:
@@ -83,12 +90,13 @@ class GPT(nn.Module):
                 cache: KVCache | None = None, return_aux_loss: bool = False):
         if input_ids.ndim != 2 or input_ids.dtype != torch.long:
             raise ValueError("input_ids must be a rank-2 torch.long tensor")
-        if input_ids.shape[1] == 0 or input_ids.shape[1] > self.config.block_size:
-            raise ValueError("input sequence length must be in [1, block_size]")
+        max_context = int(self.config.block_size * self.config.rope_scaling_factor)
+        if input_ids.shape[1] == 0 or input_ids.shape[1] > max_context:
+            raise ValueError("input sequence length exceeds configured RoPE-scaled context")
         if use_cache and cache is None:
             cache = KVCache(self.config.n_layers)
-        if cache is not None and len(cache) + input_ids.shape[1] > self.config.block_size:
-            raise ValueError("cached sequence length exceeds block_size")
+        if cache is not None and len(cache) + input_ids.shape[1] > max_context:
+            raise ValueError("cached sequence length exceeds configured RoPE-scaled context")
         position_offset = len(cache) if cache is not None else 0
         x = self.embedding_dropout(self.token_embedding(input_ids))
         auxiliary_losses = []
@@ -128,17 +136,18 @@ class GPT(nn.Module):
         if input_ids.ndim != 2 or input_ids.shape[1] == 0:
             raise ValueError("input_ids must contain a nonempty prompt batch")
         self.eval()
-        if input_ids.shape[1] > self.config.block_size:
-            raise ValueError("prompt length cannot exceed block_size")
+        max_context = int(self.config.block_size * self.config.rope_scaling_factor)
+        if input_ids.shape[1] > max_context:
+            raise ValueError("prompt length exceeds configured RoPE-scaled context")
         output = input_ids
         cache = KVCache(self.config.n_layers) if use_cache else None
         cached_length = 0
         for _ in range(max_new_tokens):
             if use_cache:
-                if cached_length >= self.config.block_size:
+                if cached_length >= max_context:
                     # Sliding-window generation changes RoPE positions back to zero.
                     cache.clear()
-                    context = output[:, -self.config.block_size:]
+                    context = output[:, -max_context:]
                     logits = self(context, cache=cache)[:, -1, :] / temperature
                     cached_length = output.shape[1]
                 else:
@@ -146,7 +155,7 @@ class GPT(nn.Module):
                     logits = self(context, cache=cache)[:, -1, :] / temperature
                     cached_length = output.shape[1]
             else:
-                context = output[:, -self.config.block_size:]
+                context = output[:, -max_context:]
                 logits = self(context)[:, -1, :] / temperature
             if top_k is not None:
                 cutoff = torch.topk(logits, top_k, dim=-1).values[:, -1, None]

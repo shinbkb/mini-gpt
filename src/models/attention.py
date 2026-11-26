@@ -22,6 +22,7 @@ class CausalSelfAttention(nn.Module):
         self.qkv = nn.Linear(d_model, 3 * d_model, bias=False)
         self.out_proj = nn.Linear(d_model, d_model, bias=False)
         self.dropout = dropout
+        self.rope_scaling_factor = 1.0
 
     def forward(self, x: torch.Tensor, *, cache: KVCache | None = None,
                 layer_idx: int = 0, position_offset: int = 0) -> torch.Tensor:
@@ -30,8 +31,8 @@ class CausalSelfAttention(nn.Module):
         def heads(tensor: torch.Tensor) -> torch.Tensor:
             return tensor.view(batch, sequence, self.n_heads, self.head_dim).transpose(1, 2)
         q, k, v = heads(q), heads(k), heads(v)
-        q = apply_rope(q, offset=position_offset)
-        k = apply_rope(k, offset=position_offset)
+        q = apply_rope(q, offset=position_offset, scaling_factor=self.rope_scaling_factor)
+        k = apply_rope(k, offset=position_offset, scaling_factor=self.rope_scaling_factor)
         if cache is None:
             is_causal = True
         else:
