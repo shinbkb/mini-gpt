@@ -34,11 +34,19 @@ def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
 def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[int],
              factors: list[float], positions: list[float], repeats: int,
              device_name: str) -> dict:
+    if repeats <= 0:
+        raise ValueError("repeats must be positive")
+    if not contexts or any(context <= 0 for context in contexts):
+        raise ValueError("contexts must contain positive lengths")
+    if not positions or any(not 0.0 <= p <= 1.0 for p in positions):
+        raise ValueError("positions must be nonempty and within [0, 1]")
     device = torch.device(device_name if device_name != "auto" else
                           ("cuda" if torch.cuda.is_available() else "cpu"))
     raw = torch.load(checkpoint, map_location="cpu", weights_only=False)
     base_config = dict(raw["model_config"])
     tokenizer = ByteLevelBPE.load(tokenizer_path)
+    if tokenizer.vocab_size != base_config["vocab_size"]:
+        raise ValueError("tokenizer vocabulary size does not match checkpoint")
     results = []
     for context in contexts:
         if context < base_config["block_size"]:
@@ -56,9 +64,10 @@ def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[i
             samples = []
             for sample_idx in range(repeats):
                 answer = f"{(sample_idx * 7919 + 1237) % 10000:04d}"
+                key = f"KEY{sample_idx:02d}"
                 # ByteLevelBPE is reversible, but require the token sequence to
                 # round-trip before using decoded continuation for exact match.
-                needle = f"Remember: KEY{sample_idx:02d} has secret code {answer}. Answer:"
+                needle = f"Remember: {key} has secret code {answer}. Answer:"
                 prompt, _ = make_prompt(tokenizer, context, needle, position)
                 prompt = prompt.to(device)
                 # Greedy continuation; exact string match means strict retrieval.

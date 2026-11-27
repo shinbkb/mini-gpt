@@ -92,11 +92,11 @@ class GPT(nn.Module):
             raise ValueError("input_ids must be a rank-2 torch.long tensor")
         max_context = int(self.config.block_size * self.config.rope_scaling_factor)
         if input_ids.shape[1] == 0 or input_ids.shape[1] > max_context:
-            raise ValueError("input sequence length exceeds configured RoPE-scaled context")
+            raise ValueError("input sequence length exceeds block_size * RoPE scaling factor")
         if use_cache and cache is None:
             cache = KVCache(self.config.n_layers)
         if cache is not None and len(cache) + input_ids.shape[1] > max_context:
-            raise ValueError("cached sequence length exceeds configured RoPE-scaled context")
+            raise ValueError("cached sequence length exceeds block_size * RoPE scaling factor")
         position_offset = len(cache) if cache is not None else 0
         x = self.embedding_dropout(self.token_embedding(input_ids))
         auxiliary_losses = []

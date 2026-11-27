@@ -47,9 +47,9 @@ def test_rope_shapes_and_invalid_inputs():
 
 def test_rope_linear_interpolation_scales_positions():
     x = torch.randn(1, 2, 8, 16)
-    assert torch.allclose(apply_rope(x, scaling_factor=2.0),
-                          apply_rope(x, offset=0, scaling_factor=2.0))
     assert not torch.equal(apply_rope(x, scaling_factor=2.0), apply_rope(x))
+    # Scaling factor one preserves the original RoPE behavior exactly.
+    assert torch.equal(apply_rope(x, scaling_factor=1.0), apply_rope(x))
 
 
 def test_invalid_model_inputs_and_generation():
