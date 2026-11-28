@@ -1,0 +1,265 @@
+{
+  "checkpoint": "/kaggle/input/datasets/khcbnh/m2output/best.pt",
+  "method": "linear RoPE position interpolation",
+  "zero_shot": true,
+  "warning": "Checkpoint was trained at its original block_size. Synthetic NIAH is diagnostic, not evidence of long-context training or general retrieval ability.",
+  "environment": {
+    "device": "cuda",
+    "torch": "2.11.0+cu130",
+    "gpu": "Tesla T4"
+  },
+  "results": [
+    {
+      "context_length": 512,
+      "scaling_factor": 1.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": "little animals were happy to see the little ",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": "little animals were happy to see the little ",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": "little animals were happy to see the little ",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 1.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": "little animals were happy to be there to ",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": "little animals were happy to be there to ",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": "little animals were happy to be there to ",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 1.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": "little animals were happy to see them. They",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": "little animals were happy to see them. They",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": "little animals were happy to see them. They",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " They were all happy and content and the",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 4.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " was the trees and the trees trees and",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " was the trees and the trees trees and",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " was the trees and the trees trees and",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 4.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " trees was and the the trees trees and",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " trees was and the the trees trees and",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " trees was and the the trees trees and",
+          "correct": false
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 4.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 3,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " trees was and the the trees trees and",
+          "correct": false
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " trees was and the the forest trees and",
+          "correct": false
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " trees was and the the trees trees and",
+          "correct": false
+        }
+      ]
+    }
+  ]
+}
