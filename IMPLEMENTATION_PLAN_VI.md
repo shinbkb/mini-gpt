@@ -35,11 +35,11 @@ Bạn là trợ lý lập trình làm việc trong repository này. Hãy:
 
 | Siêu tham số | Giá trị |
 |---|---:|
-| `n_layers` | 6 |
-| `d_model` | 384 |
-| `n_heads` | 6 |
+| `n_layers` | 10 (scale-up pilot) |
+| `d_model` | 640 |
+| `n_heads` | 10 |
 | `head_dim` | 64 |
-| `d_ff` | 1536 |
+| `d_ff` | 2560 |
 | `vocab_size` | 8000 |
 | `block_size` | 512 |
 | Context mở rộng | 1024–2048 |
@@ -48,10 +48,10 @@ Bạn là trợ lý lập trình làm việc trong repository này. Hãy:
 | Dropout | 0.1 |
 | Optimizer | AdamW |
 | Learning rate ban đầu | 3e-4 |
-| Batch size ban đầu | 8, điều chỉnh theo VRAM |
+| Micro-batch / gradient accumulation | 4 / 2 (effective batch 8) |
 | Precision | FP16/mixed precision nếu phù hợp |
 
-Proposal dự kiến khoảng **13,7 triệu tham số Dense** và **35 triệu tham số MoE**. Đây là ước lượng, **phải xác nhận bằng `sum(p.numel() for p in model.parameters())`**; đặc biệt nêu rõ có weight tying, bias, loại FFN và cách đếm activated parameters hay không.
+Baseline đã chạy trước đó có khoảng **13,7 triệu tham số Dense** và **34,9 triệu tham số MoE**. Cấu hình scale-up pilot hiện tại nhắm khoảng **54,3 triệu Dense** và **152,6 triệu MoE tổng** (khoảng **87,1 triệu tham số được kích hoạt mỗi token** với Top-2). Các số thực tế phải xác nhận từ checkpoint bằng `sum(p.numel() for p in model.parameters())`; ghi rõ weight tying, bias, loại FFN và cách đếm activated parameters.
 
 ### 1.3 Sản phẩm cuối
 
@@ -173,7 +173,7 @@ Notebook là **lớp điều phối**: clone đúng commit GitHub, import module
 - Tạo causal mask đúng; không cho token nhìn tương lai. Xác định cách áp dụng RoPE vào Q/K, kiểm tra vị trí token và tensor shapes.
 - Training với cross-entropy next-token prediction, AdamW, gradient clipping, learning-rate schedule nếu dùng, mixed precision phù hợp, checkpoint gồm model/optimizer/scaler/config/step/RNG state.
 - Tách train/validation, log loss, perplexity (`exp(loss)` khi hữu hạn), tokens/s, VRAM.
-- Bắt đầu bằng **tiny config** (ví dụ 2 layers, d_model 128, context 64) để overfit một batch nhỏ, rồi mới tăng lên cấu hình 6 layers, d_model 384, context 512.
+- Bắt đầu bằng **tiny config** (ví dụ 2 layers, d_model 128, context 64) để overfit một batch nhỏ. Baseline 6 layers / d_model 384 đã được chạy; scale-up pilot kế tiếp dùng 10 layers / d_model 640 / d_ff 2560 / context 512.
 - Có script generate với temperature, top-k và seed; dừng theo EOS hoặc max_new_tokens.
 
 **Unit tests:** causal masking (thay token tương lai không đổi logits vị trí trước), shape, finite loss, backward gradients, overfit tiny batch, checkpoint reload.
