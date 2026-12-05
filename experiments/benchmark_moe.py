@@ -27,7 +27,7 @@ def _load(path: str, device: torch.device) -> GPT:
 def _measure(model: GPT, tokens: torch.Tensor, *, batch_size: int, batches: int,
              repeats: int, device: torch.device, precision: str,
              generation_tokens: int = 32) -> dict:
-    block = model.config.block_size
+    block = int(model.config.block_size * model.config.rope_scaling_factor)
     if tokens.numel() < block + 1:
         raise ValueError("validation token stream is shorter than block_size + 1")
     generator = torch.Generator().manual_seed(314159)

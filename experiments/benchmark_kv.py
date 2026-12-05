@@ -24,6 +24,7 @@ def _sync(device: torch.device) -> None:
 def _run(model: GPT, prompt: torch.Tensor, new_tokens: int, use_cache: bool,
          device: torch.device) -> dict:
     cache = KVCache(model.config.n_layers) if use_cache else None
+    max_context = int(model.config.block_size * model.config.rope_scaling_factor)
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
     _sync(device)
@@ -37,14 +38,14 @@ def _run(model: GPT, prompt: torch.Tensor, new_tokens: int, use_cache: bool,
     started = time.perf_counter()
     for _ in range(max(0, new_tokens - 1)):
         if use_cache:
-            if len(cache) >= model.config.block_size:
+            if len(cache) >= max_context:
                 # Match model.generate's sliding-window behavior once context is full.
                 cache.clear()
-                logits = model(generated[:, -model.config.block_size:], cache=cache)
+                logits = model(generated[:, -max_context:], cache=cache)
             else:
                 logits = model(generated[:, -1:], cache=cache)
         else:
-            logits = model(generated[:, -model.config.block_size:])
+            logits = model(generated[:, -max_context:])
         generated = torch.cat((generated, logits[:, -1].argmax(-1, keepdim=True)), dim=1)
     _sync(device)
     decode_seconds = time.perf_counter() - started
@@ -64,7 +65,8 @@ def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 64,
     device = device or next(model.parameters()).device
     if new_tokens < 1 or warmup < 0 or repeats < 1:
         raise ValueError("new_tokens/repeats must be positive and warmup nonnegative")
-    supported = [length for length in contexts if 1 <= length <= model.config.block_size]
+    max_context = int(model.config.block_size * model.config.rope_scaling_factor)
+    supported = [length for length in contexts if 1 <= length <= max_context]
     skipped = [length for length in contexts if length not in supported]
     generator = torch.Generator(device=device).manual_seed(seed)
     model.eval()
@@ -96,7 +98,7 @@ def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 64,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--contexts", nargs="+", type=int, default=[128, 512, 1024, 2048])
+    parser.add_argument("--contexts", nargs="+", type=int, default=[128, 512, 1024])
     parser.add_argument("--new-tokens", type=int, default=64)
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=5)

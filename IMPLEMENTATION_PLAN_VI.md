@@ -28,21 +28,21 @@ Bạn là trợ lý lập trình làm việc trong repository này. Hãy:
 - Xây dựng một mô hình autoregressive Decoder-Only Transformer có khả năng sinh văn bản từ TinyStories.
 - Đánh giá hiệu quả **KV Cache** đối với độ trễ và tốc độ sinh token.
 - So sánh **Dense GPT** và **MoE GPT** có Top-2 Routing, auxiliary load balancing loss.
-- Thử mở rộng context từ 512 lên 1024–2048 bằng RoPE Scaling và kiểm tra khả năng truy xuất thông tin dài.
+- Pretrain context 1024; tiếp tục huấn luyện context 2048 bằng RoPE Scaling và kiểm tra khả năng truy xuất thông tin dài.
 - Thử post-training INT8 quantization, đo đánh đổi giữa dung lượng, tốc độ, VRAM và chất lượng.
 
 ### 1.2 Cấu hình mục tiêu từ proposal
 
 | Siêu tham số | Giá trị |
 |---|---:|
-| `n_layers` | 10 (scale-up pilot) |
+| `n_layers` | 12 |
 | `d_model` | 640 |
 | `n_heads` | 10 |
 | `head_dim` | 64 |
-| `d_ff` | 2560 |
+| `d_ff` | 2944 Dense; 1536 per MoE expert |
 | `vocab_size` | 8000 |
-| `block_size` | 512 |
-| Context mở rộng | 1024–2048 |
+| `block_size` | 1024 |
+| Context continued training | 2048 (RoPE interpolation ×2) |
 | `n_experts` | 4 |
 | `top_k` | 2 |
 | Dropout | 0.1 |
@@ -51,7 +51,7 @@ Bạn là trợ lý lập trình làm việc trong repository này. Hãy:
 | Micro-batch / gradient accumulation | 4 / 2 (effective batch 8) |
 | Precision | FP16/mixed precision nếu phù hợp |
 
-Baseline đã chạy trước đó có khoảng **13,7 triệu tham số Dense** và **34,9 triệu tham số MoE**. Cấu hình scale-up pilot hiện tại nhắm khoảng **54,3 triệu Dense** và **152,6 triệu MoE tổng** (khoảng **87,1 triệu tham số được kích hoạt mỗi token** với Top-2). Các số thực tế phải xác nhận từ checkpoint bằng `sum(p.numel() for p in model.parameters())`; ghi rõ weight tying, bias, loại FFN và cách đếm activated parameters.
+Các checkpoint Kaggle cũ có khoảng 54,3M Dense/context 512 và MoE pilot cũ; đó là kết quả lịch sử. Cấu hình mục tiêu mới dùng 12 layers, d_model 640, vocab 8K, tied embeddings, attention thường và GELU: Dense d_ff=2944 (xấp xỉ 70M); MoE-4 Top-2 dùng d_ff=1536/expert (xấp xỉ 119M tổng/~72M active). Xác nhận chính xác bằng bộ đếm/checkpoint; không gộp metrics giữa các cấu hình.
 
 ### 1.3 Sản phẩm cuối
 
@@ -173,7 +173,7 @@ Notebook là **lớp điều phối**: clone đúng commit GitHub, import module
 - Tạo causal mask đúng; không cho token nhìn tương lai. Xác định cách áp dụng RoPE vào Q/K, kiểm tra vị trí token và tensor shapes.
 - Training với cross-entropy next-token prediction, AdamW, gradient clipping, learning-rate schedule nếu dùng, mixed precision phù hợp, checkpoint gồm model/optimizer/scaler/config/step/RNG state.
 - Tách train/validation, log loss, perplexity (`exp(loss)` khi hữu hạn), tokens/s, VRAM.
-- Bắt đầu bằng **tiny config** (ví dụ 2 layers, d_model 128, context 64) để overfit một batch nhỏ. Baseline 6 layers / d_model 384 đã được chạy; scale-up pilot kế tiếp dùng 10 layers / d_model 640 / d_ff 2560 / context 512.
+- Bắt đầu bằng **tiny config** (ví dụ 2 layers, d_model 128, context 64) để overfit một batch nhỏ. Cấu hình M2 chính dùng 12 layers / d_model 640 / d_ff 2944 / context 1024.
 - Có script generate với temperature, top-k và seed; dừng theo EOS hoặc max_new_tokens.
 
 **Unit tests:** causal masking (thay token tương lai không đổi logits vị trí trước), shape, finite loss, backward gradients, overfit tiny batch, checkpoint reload.
@@ -189,7 +189,7 @@ Notebook là **lớp điều phối**: clone đúng commit GitHub, import module
 - Cache K/V **theo từng attention layer**, theo batch/head/sequence/head_dim, bảo đảm đúng dtype/device và vị trí RoPE.
 - Phân biệt **prefill** (xử lý prompt) và **decode** (sinh token mới); hỗ trợ `use_cache=True/False`.
 - Đảm bảo logits cache và no-cache tương đương trong sai số số học hợp lý, ở chế độ eval/dropout off.
-- Benchmark context length `{128, 512, 1024, 2048}` **chỉ với các cấu hình thật sự hỗ trợ**. Không ép model context 512 chạy 2048 nếu chưa triển khai mở rộng.
+- Benchmark context length `{128, 512, 1024}` cho checkpoint M2 mới; chỉ chạy 2048 sau khi dùng checkpoint long-context có hỗ trợ RoPE scaling.
 - Đo first-token latency (định nghĩa rõ có gồm prefill hay không), next-token latency, throughput tokens/s, peak GPU VRAM; warmup và đồng bộ CUDA trước/sau khi đo.
 - Giữ nguyên model, prompt, seed, precision, batch, số token sinh giữa hai chế độ.
 
@@ -217,7 +217,7 @@ Notebook là **lớp điều phối**: clone đúng commit GitHub, import module
 
 **Yêu cầu:**
 
-- Thử linear interpolation hoặc base-frequency scaling từ 512 lên 1024/2048; ghi chính xác công thức và config.
+- Tiếp tục huấn luyện Dense M2 ở context 2048 với RoPE interpolation ×2 so với pretraining context 1024; ghi chính xác công thức và config.
 - Phân biệt **khả năng chạy chuỗi dài** với **khả năng sử dụng thông tin dài**. Nếu cần, thực hiện continued training/fine-tuning với chuỗi dài.
 - Xây dựng Needle-in-a-Haystack benchmark với thông tin mục tiêu ở đầu/giữa/cuối; dùng các prompt và tiêu chí chấm điểm rõ ràng, lưu kết quả theo context length và vị trí needle.
 - Kiểm thử cache với vị trí token dài, tránh sai RoPE position offset.
@@ -226,12 +226,12 @@ Notebook là **lớp điều phối**: clone đúng commit GitHub, import module
 
 ### M6 — INT8 post-training quantization (ưu tiên sau M4)
 
-**File chính:** `experiments/benchmark_int8.py` và module hỗ trợ nếu cần.
+**File chính:** `experiments/benchmark_int8.py`, `notebooks/06_int8.ipynb`.
 
 **Yêu cầu:**
 
 - Triển khai/đánh giá post-training weight quantization INT8 với phương pháp hỗ trợ GPU thực tế. Có thể dùng backend quantization cho phép, nhưng phải giải thích rõ phần tự viết và phần dùng thư viện.
-- Đo kích thước file checkpoint, peak VRAM, latency, tokens/s, validation loss/PPL trước và sau lượng tử hóa.
+- Đo kích thước file checkpoint, peak VRAM, validation loss/PPL và throughput trước/sau; phân biệt throughput dequantized reference với native INT8.
 - Không mặc định INT8 nhanh hơn FP16 trên T4: tốc độ phụ thuộc backend, kernel và workload.
 - Nếu backend không hỗ trợ môi trường Kaggle, ghi rõ giới hạn và chỉ báo cáo phép đo thực hiện được, không giả lập kết quả.
 

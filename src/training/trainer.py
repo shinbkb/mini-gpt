@@ -53,14 +53,16 @@ def _ppl(loss: float) -> float | None:
 
 @torch.no_grad()
 def evaluate_loss(model: GPT, tokens: torch.Tensor, *, batch_size: int,
-                  eval_batches: int, device: torch.device, seed: int) -> float:
+                  eval_batches: int, device: torch.device, seed: int,
+                  sequence_length: int | None = None) -> float:
     """Estimate mean next-token cross-entropy on random validation windows."""
     was_training = model.training
     model.eval()
     generator = torch.Generator(device="cpu").manual_seed(seed)
     losses = []
+    sequence_length = sequence_length or model.config.block_size
     for _ in range(eval_batches):
-        x, y = _batch(tokens, batch_size, model.config.block_size, device, generator)
+        x, y = _batch(tokens, batch_size, sequence_length, device, generator)
         logits = model(x)
         losses.append(F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1)).item())
     if was_training:
@@ -92,7 +94,8 @@ def _save_checkpoint(path: Path, *, model: GPT, optimizer, scheduler, scaler,
 def train(config_path: str | Path, *, train_tokens_path: str | Path | None = None,
           validation_tokens_path: str | Path | None = None, output_dir: str | Path | None = None,
           max_steps: int | None = None, device_name: str = "auto",
-          resume: str | Path | None = None, overfit_batch: bool = False) -> dict:
+          resume: str | Path | None = None, init_from: str | Path | None = None,
+          overfit_batch: bool = False) -> dict:
     """Train Dense or MoE GPT. ``overfit_batch`` repeats one sampled batch."""
     config_path = Path(config_path)
     raw = yaml.safe_load(config_path.read_text(encoding="utf-8"))
@@ -117,12 +120,18 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
     train_tokens = load_tokens(train_path, model_config.vocab_size)
     val_tokens = load_tokens(val_path, model_config.vocab_size)
     batch_size = int(training.get("batch_size", 8))
+    sequence_length = int(training.get("sequence_length", model_config.block_size))
     steps = int(max_steps if max_steps is not None else training.get("max_steps", 1000))
     eval_interval = int(training.get("eval_interval", 100))
     eval_batches = int(training.get("eval_batches", 20))
     grad_accum = int(training.get("gradient_accumulation_steps", 1))
-    if min(batch_size, steps, eval_interval, eval_batches, grad_accum) <= 0:
+    if min(batch_size, sequence_length, steps, eval_interval, eval_batches, grad_accum) <= 0:
         raise ValueError("batch size, steps, eval settings and accumulation must be positive")
+    max_context = int(model_config.block_size * model_config.rope_scaling_factor)
+    if sequence_length > max_context:
+        raise ValueError(f"training sequence_length {sequence_length} exceeds model context {max_context}")
+    if resume and init_from:
+        raise ValueError("resume and init_from are mutually exclusive")
     learning_rate = float(training.get("learning_rate", 3e-4))
     min_lr_ratio = float(training.get("min_lr_ratio", 0.1))
     warmup_steps = int(training.get("warmup_steps", min(50, steps // 10)))
@@ -132,6 +141,16 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
     destination.mkdir(parents=True, exist_ok=True)
 
     model = GPT(model_config).to(device)
+    if init_from:
+        source = torch.load(init_from, map_location="cpu", weights_only=False)
+        source_state = source.get("model_state")
+        if not isinstance(source_state, dict):
+            raise ValueError("init_from checkpoint must contain model_state")
+        current_shapes = {key: tuple(value.shape) for key, value in model.state_dict().items()}
+        source_shapes = {key: tuple(value.shape) for key, value in source_state.items()}
+        if current_shapes != source_shapes:
+            raise ValueError("init_from model architecture does not match; only context/RoPE may differ")
+        model.load_state_dict(source_state)
     optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=weight_decay)
     def lr_factor(step: int) -> float:
         if warmup_steps and step < warmup_steps:
@@ -165,7 +184,7 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
                      "validation_tokens_sha256": __import__('hashlib').sha256(val_path.read_bytes()).hexdigest(),
                      "environment": environment_info(seed)}
     metrics_path = destination / "metrics.jsonl"
-    fixed_batch = _batch(train_tokens, batch_size, model_config.block_size, device) if overfit_batch else None
+    fixed_batch = _batch(train_tokens, batch_size, sequence_length, device) if overfit_batch else None
     if not resume:
         metrics_path.write_text("", encoding="utf-8")
     if device.type == "cuda":
@@ -178,7 +197,7 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
         optimizer.zero_grad(set_to_none=True)
         train_loss_value = 0.0
         for _ in range(grad_accum):
-            x, y = fixed_batch if fixed_batch is not None else _batch(train_tokens, batch_size, model_config.block_size, device)
+            x, y = fixed_batch if fixed_batch is not None else _batch(train_tokens, batch_size, sequence_length, device)
             with _autocast(device, precision):
                 logits, auxiliary_loss = model(x, return_aux_loss=True)
                 language_loss = F.cross_entropy(logits.reshape(-1, logits.size(-1)), y.reshape(-1))
@@ -200,7 +219,8 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
         completed = step + 1
         if completed % eval_interval == 0 or completed == steps or completed == start_step + 1:
             val_loss = evaluate_loss(model, val_tokens, batch_size=batch_size,
-                                     eval_batches=eval_batches, device=device, seed=seed + completed)
+                                     eval_batches=eval_batches, device=device, seed=seed + completed,
+                                     sequence_length=sequence_length)
             last_eval = val_loss
             elapsed = max(training_seconds, 1e-9)
             routing = [block.feed_forward.last_routing_stats
@@ -216,7 +236,8 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
                 }
             record = {"step": completed, "train_loss": train_loss_value,
                       "val_loss": val_loss, "val_perplexity": _ppl(val_loss),
-                      "tokens_per_second": completed * batch_size * model_config.block_size * grad_accum / elapsed,
+                      "tokens_per_second": (completed - start_step) * batch_size * sequence_length * grad_accum / elapsed,
+                      "tokens_seen_this_run": (completed - start_step) * batch_size * sequence_length * grad_accum,
                       "training_seconds": training_seconds,
                       "learning_rate": scheduler.get_last_lr()[0],
                       "peak_vram_bytes": torch.cuda.max_memory_allocated(device) if device.type == "cuda" else 0,
@@ -232,7 +253,7 @@ def train(config_path: str | Path, *, train_tokens_path: str | Path | None = Non
                              best_val=best_val, config=config_record, device=device)
             if val_loss <= best_val:
                 shutil.copy2(destination / "last.pt", destination / "best.pt")
-    return {"output_dir": str(destination), "step": steps, "val_loss": last_eval,
+    return {"output_dir": str(destination), "step": steps, "sequence_length": sequence_length, "val_loss": last_eval,
             "val_perplexity": _ppl(last_eval) if last_eval is not None else None,
             "parameters": model.parameter_count(),
             "activated_parameters": model.activated_parameter_count(),

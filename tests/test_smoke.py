@@ -48,7 +48,9 @@ def test_target_configs(name):
     config = yaml.safe_load((root / "configs" / f"{name}.yaml").read_text())
     model = config["model"]
     assert model["d_model"] == model["n_heads"] * model["head_dim"]
-    assert model["vocab_size"] == 8000 and model["block_size"] == 512
+    assert model["vocab_size"] == 8000 and model["block_size"] == 1024
+    assert model["n_layers"] == 12 and model["d_model"] == 640
+    assert model["d_ff"] == (2944 if name == "dense" else 1536)
     assert config["seed"] == 42
     if name == "moe":
         assert model["top_k"] == 2 <= model["n_experts"] == 4

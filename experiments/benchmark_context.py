@@ -87,8 +87,9 @@ def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[i
             torch.cuda.empty_cache()
     report = {
         "checkpoint": str(Path(checkpoint)), "method": "linear RoPE position interpolation",
-        "zero_shot": True,
-        "warning": "Checkpoint was trained at its original block_size. Synthetic NIAH is diagnostic, not evidence of long-context training or general retrieval ability.",
+        "checkpoint_configured_context": int(base_config["block_size"] * base_config.get("rope_scaling_factor", 1.0)),
+        "zero_shot": bool(raw.get("run_config", {}).get("training", {}).get("sequence_length", base_config["block_size"]) < max(contexts, default=0)),
+        "warning": "Synthetic NIAH is diagnostic, not evidence of general retrieval ability; report exact training context and sample counts.",
         "environment": {"device": str(device), "torch": torch.__version__,
                         "gpu": torch.cuda.get_device_name(device) if device.type == "cuda" else None},
         "results": results,

@@ -1,7 +1,11 @@
 # MiniGPT-Sys
 
 Dự án xây dựng Decoder-Only Transformer từ đầu bằng PyTorch.
-Hiện đã triển khai M0, M1 và M2: môi trường, BPE/TinyStories và Dense GPT baseline.
+Project tự cài đặt Decoder-Only Transformer, Byte-Level BPE, Dense/MoE training,
+KV Cache và benchmark hệ thống. Cấu hình mục tiêu hiện tại là Dense ~70M,
+MoE-4 Top-2 ~119M tổng/~72M active, pretraining context 1024; M5 tiếp tục huấn
+luyện context 2048 và M6 đánh giá INT8 weight-only. Các output Kaggle cũ thuộc
+cấu hình trước (54M/context 512), không đại diện cho cấu hình mới.
 Kế hoạch: [IMPLEMENTATION_PLAN_VI.md](IMPLEMENTATION_PLAN_VI.md).
 
 ## Cấu trúc
@@ -13,7 +17,8 @@ Kế hoạch: [IMPLEMENTATION_PLAN_VI.md](IMPLEMENTATION_PLAN_VI.md).
 - `notebooks/02_dense_gpt.ipynb`: huấn luyện/generate Dense GPT trên Kaggle.
 - `experiments/`, `reports/`, `artifacts/`: thí nghiệm, báo cáo, output.
 
-M3 bổ sung KV cache và benchmark decode. M4 bổ sung MoE Top-2 và benchmark Dense/MoE.
+M3 benchmark KV cache; M4 train/compare Dense và MoE; M5 fine-tune long context;
+M6 thực hiện INT8 PTQ và ghi rõ giới hạn native INT8 compute.
 
 ## Ubuntu — cài đặt và kiểm tra CPU
 
@@ -57,7 +62,7 @@ bỏ qua mã nguồn `src/data/`.
 ## M1 — TinyStories và byte-level BPE
 
 M1 thêm `ByteLevelBPE`, reader TinyStories, `CausalLMDataset`, CLI chuẩn bị dữ
-liệu, tests và notebook `01_tokenizer.ipynb`. Chưa có model/training cho M2 trở đi.
+liệu, tests và notebook `01_tokenizer.ipynb`.
 
 Cài requirements trong virtualenv (PyTorch CPU/CUDA cài theo máy):
 
@@ -88,7 +93,7 @@ CLI từ `src`. Sau khi push code M1, điền `COMMIT_SHA`; để tái lập d�
 
 ## M4 — Mixture of Experts
 
-`configs/moe.yaml` cấu hình 4 expert, Top-2 routing và auxiliary loss
+`configs/moe.yaml` cấu hình 12 layer, context 1024, 4 expert, Top-2 routing và auxiliary loss
 `0.01 * E * sum_i(f_i * P_i)`. `train.py` dùng cùng TinyStories token cache
 với Dense, huấn luyện MoE từ đầu, lưu `runs/moe/{best,last}.pt` và metrics có
 validation loss/PPL, throughput, VRAM, total/activated parameters, expert token
@@ -112,11 +117,10 @@ python -m experiments.benchmark_moe \
   --precision fp16 --device auto --output reports/benchmark_moe.json
 ```
 
-Notebook `04_moe.ipynb` điều phối Kaggle. Gắn M1 artifacts làm Input, đặt đúng
-đường dẫn trong cell đầu, cập nhật SHA đầy đủ sau khi push. Notebook huấn luyện
-Dense baseline và MoE từ đầu với cùng số bước × batch × context × gradient
-accumulation, sau đó benchmark và Save Version; không kết luận MoE tốt hơn Dense
-nếu số liệu không ủng hộ.
+Notebook `04_moe.ipynb` huấn luyện Dense ~70.0M và MoE ~119.2M tổng/~72.0M active
+trên cùng cấu hình dữ liệu và ngân sách 10k × 4 × 1024 × 2 = 81.92M token/mô hình.
+Hai GPU khả dụng thì hai job chạy riêng trên GPU 0/1; nếu chỉ có một GPU, notebook
+tự chạy tuần tự. Benchmark inference đo tuần tự để tránh tranh GPU.
 
 ## M2 — Dense GPT
 
@@ -128,18 +132,44 @@ python -m src.inference.generate --checkpoint runs/tiny/best.pt \
   --tokenizer artifacts/tokenizer.json --prompt "Once upon a time"
 python evaluate.py --checkpoint runs/tiny/best.pt --tokens artifacts/validation_tokens.pt
 
-# So sánh cache/no-cache. Context dài hơn block_size của checkpoint sẽ tự bỏ qua.
+# So sánh cache/no-cache ở các context được checkpoint 1024 hỗ trợ.
 python -m experiments.benchmark_kv --checkpoint runs/dense/best.pt \
-  --contexts 128 512 1024 2048 --precision fp16 --device auto
+  --contexts 128 512 1024 --precision fp16 --device auto
 ```
 
 Trainer ghi validation loss/perplexity, tokens/s, peak VRAM và lưu `last.pt`,
 `best.pt`, `metrics.jsonl`. Resume bằng `--resume runs/tiny/last.pt`.
 `--overfit-batch` kiểm tra khả năng giảm loss trên một batch cố định.
-Mô hình proposal-scale dùng `configs/dense.yaml`; chạy sau khi xác nhận tiny config.
+Mô hình chính dùng `configs/dense.yaml` (~70M parameters, 1024 context, 10k steps).
 
 Trên Kaggle: commit/push M2, điền hash vào `notebooks/02_dense_gpt.ipynb`,
 đính kèm M1 artifacts đã tải lên như Kaggle Dataset và đặt `M1_ARTIFACTS_INPUT`
-thành thư mục input. Chọn Internet để clone/cài dependencies; GPU tùy chọn.
-Notebook mặc định chạy tiny 100 steps, sau đó sinh mẫu văn bản. Dùng Save Version
-để lưu metrics và checkpoints.
+thành thư mục input. Chọn Internet và bật GPU T4 để clone/cài dependencies và train.
+Notebook chạy cấu hình Dense chính và sinh mẫu văn bản. Dùng Save Version để lưu
+metrics và checkpoint trong Kaggle Output.
+
+## M5 — Continued training ở context 2048
+
+`configs/long_context.yaml` khởi tạo từ Dense M2 đã train, bắt đầu optimizer mới,
+dùng RoPE position interpolation ×2 và sequence length 2048. Trainer hỗ trợ
+`--init-from` để chỉ nạp trọng số, không nạp optimizer/scheduler cũ:
+
+```bash
+python train.py --config configs/long_context.yaml --max-steps 2000 \
+  --init-from runs/dense/best.pt --device cuda
+```
+
+`notebooks/05_long_context_niah.ipynb` thực hiện continued training rồi mới chạy
+NIAH ở context 1024/2048, needle đầu/giữa/cuối. NIAH tổng hợp là diagnostic, không
+phải thước đo toàn diện về năng lực truy xuất.
+
+## M6 — INT8 weight-only PTQ
+
+```bash
+python -m experiments.benchmark_int8 --checkpoint runs/dense/best.pt \
+  --validation-tokens artifacts/validation_tokens.pt --output reports/benchmark_int8.json
+```
+
+Script lưu checkpoint weight-only INT8 và so PPL/storage. Đánh giá dequantize trọng
+số về FP32 để đo sai khác chất lượng; throughput đó không phải native INT8 speed.
+Notebook `06_int8.ipynb` điều phối benchmark trên Kaggle.

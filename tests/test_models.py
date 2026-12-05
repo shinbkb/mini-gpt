@@ -113,3 +113,10 @@ def test_checkpoint_reload_and_evaluate(tmp_path):
                     validation_tokens_path=tmp_path / "val.pt", output_dir=output,
                     max_steps=3, device_name="cpu", resume=output / "last.pt")
     assert resumed["step"] == 3
+    extended_config = tmp_path / "extended.yaml"
+    extended_config.write_text(config.read_text().replace("block_size: 4", "block_size: 4\n  rope_scaling_factor: 2.0")
+                               .replace("max_steps: 2", "sequence_length: 8\n  max_steps: 1"))
+    extended = train(extended_config, train_tokens_path=tmp_path / "train.pt",
+                     validation_tokens_path=tmp_path / "val.pt", output_dir=tmp_path / "extended",
+                     max_steps=1, device_name="cpu", init_from=output / "best.pt")
+    assert extended["sequence_length"] == 8

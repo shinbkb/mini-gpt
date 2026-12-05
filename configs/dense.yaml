@@ -1,14 +1,14 @@
-# Scale-up Dense pilot (~54.3M parameters). Begin with configs/tiny.yaml for smoke tests.
+# Main Dense model (~70.0M parameters with vocab 8K and tied embeddings).
 seed: 42
 model:
   type: dense
-  n_layers: 10
+  n_layers: 12
   d_model: 640
   n_heads: 10
   head_dim: 64
-  d_ff: 2560
+  d_ff: 2944
   vocab_size: 8000
-  block_size: 512
+  block_size: 1024
   dropout: 0.1
   tie_weights: true
 data:
@@ -23,7 +23,7 @@ training:
   min_lr_ratio: 0.1
   batch_size: 4
   gradient_accumulation_steps: 2
-  max_steps: 1000
+  max_steps: 10000
   eval_interval: 100
   eval_batches: 20
   precision: fp16

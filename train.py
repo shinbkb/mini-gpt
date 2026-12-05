@@ -15,12 +15,13 @@ def main() -> None:
     parser.add_argument("--device", default="auto",
                         help="auto, cpu, cuda, or an indexed device such as cuda:0")
     parser.add_argument("--resume")
+    parser.add_argument("--init-from", help="Initialize model weights from a checkpoint; starts a fresh optimizer/run")
     parser.add_argument("--overfit-batch", action="store_true")
     args = parser.parse_args()
     summary = train(args.config, train_tokens_path=args.train_tokens,
                     validation_tokens_path=args.validation_tokens,
                     output_dir=args.output_dir, max_steps=args.max_steps,
-                    device_name=args.device, resume=args.resume,
+                    device_name=args.device, resume=args.resume, init_from=args.init_from,
                     overfit_batch=args.overfit_batch)
     print(json.dumps(summary, indent=2))
 
