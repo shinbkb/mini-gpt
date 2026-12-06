@@ -15,6 +15,8 @@
     "top_k": 2,
     "auxiliary_loss_coefficient": 0.01
   },
+  "rope_scaling_policy": "checkpoint factor within block_size; linear interpolation beyond it, up to max_rope_scaling_factor",
+  "max_rope_scaling_factor": 2.0,
   "seed": 42,
   "warmup": 2,
   "repeats": 5,
@@ -48,66 +50,91 @@
   "results": [
     {
       "context_length": 128,
+      "rope_scaling_factor": 1.0,
       "precision": "fp16",
       "device": "cuda",
       "skipped_contexts": [],
       "cache": {
-        "first_token_latency_ms": 15.907497000000603,
-        "next_token_latency_ms": 15.434789301587493,
-        "tokens_per_second": 64.78870430043048,
+        "first_token_latency_ms": 17.111015999944357,
+        "next_token_latency_ms": 16.90174663492093,
+        "tokens_per_second": 59.16548281074609,
         "peak_vram_bytes": 1195847680,
         "generated_tokens": 64
       },
       "no_cache": {
-        "first_token_latency_ms": 15.338845000002266,
-        "next_token_latency_ms": 15.203365047619222,
-        "tokens_per_second": 65.77491212424682,
+        "first_token_latency_ms": 16.226678999942123,
+        "next_token_latency_ms": 16.433773190476764,
+        "tokens_per_second": 60.850298249186714,
         "peak_vram_bytes": 1192272896,
         "generated_tokens": 64
       },
-      "speedup_tokens_per_second": 0.9850063224417019
+      "speedup_tokens_per_second": 0.9723121252168532
     },
     {
       "context_length": 512,
+      "rope_scaling_factor": 1.0,
       "precision": "fp16",
       "device": "cuda",
       "skipped_contexts": [],
       "cache": {
-        "first_token_latency_ms": 16.38060300001598,
-        "next_token_latency_ms": 15.427084603174539,
-        "tokens_per_second": 64.82106151114405,
+        "first_token_latency_ms": 17.08622600006038,
+        "next_token_latency_ms": 16.765562603176306,
+        "tokens_per_second": 59.646074734798695,
         "peak_vram_bytes": 1229028352,
         "generated_tokens": 64
       },
       "no_cache": {
-        "first_token_latency_ms": 15.504734999979064,
-        "next_token_latency_ms": 15.183879873015867,
-        "tokens_per_second": 65.85931977617635,
+        "first_token_latency_ms": 16.248529000108647,
+        "next_token_latency_ms": 16.46503287301606,
+        "tokens_per_second": 60.73477093622227,
         "peak_vram_bytes": 1207330816,
         "generated_tokens": 64
       },
-      "speedup_tokens_per_second": 0.9842352112265838
+      "speedup_tokens_per_second": 0.9820745812548332
     },
     {
       "context_length": 1024,
+      "rope_scaling_factor": 1.0,
       "precision": "fp16",
       "device": "cuda",
       "skipped_contexts": [],
       "cache": {
-        "first_token_latency_ms": 16.00263500000665,
-        "next_token_latency_ms": 15.20202573015879,
-        "tokens_per_second": 65.780706976185,
+        "first_token_latency_ms": 16.626277999989725,
+        "next_token_latency_ms": 16.356443190476156,
+        "tokens_per_second": 61.1379863185823,
         "peak_vram_bytes": 1289170432,
         "generated_tokens": 64
       },
       "no_cache": {
-        "first_token_latency_ms": 15.516861000037352,
-        "next_token_latency_ms": 14.939033825396926,
-        "tokens_per_second": 66.93873323320027,
+        "first_token_latency_ms": 16.967465999982778,
+        "next_token_latency_ms": 16.386034634921188,
+        "tokens_per_second": 61.02757758541804,
         "peak_vram_bytes": 1225190912,
         "generated_tokens": 64
       },
-      "speedup_tokens_per_second": 0.9827002065757512
+      "speedup_tokens_per_second": 1.0018091613256275
+    },
+    {
+      "context_length": 2048,
+      "rope_scaling_factor": 2.0,
+      "precision": "fp16",
+      "device": "cuda",
+      "skipped_contexts": [],
+      "cache": {
+        "first_token_latency_ms": 33.95150899996224,
+        "next_token_latency_ms": 33.57578015873024,
+        "tokens_per_second": 29.783373469580695,
+        "peak_vram_bytes": 1391685120,
+        "generated_tokens": 64
+      },
+      "no_cache": {
+        "first_token_latency_ms": 34.63242600003014,
+        "next_token_latency_ms": 34.32944438095222,
+        "tokens_per_second": 29.12951310551512,
+        "peak_vram_bytes": 1265856000,
+        "generated_tokens": 64
+      },
+      "speedup_tokens_per_second": 1.0224466630010984
     }
   ]
 }
