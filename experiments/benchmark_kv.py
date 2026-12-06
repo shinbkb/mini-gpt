@@ -4,8 +4,10 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import statistics
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import torch
@@ -60,38 +62,58 @@ def _run(model: GPT, prompt: torch.Tensor, new_tokens: int, use_cache: bool,
 
 def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 64,
               warmup: int = 2, repeats: int = 5, seed: int = 42,
-              precision: str = "fp32", device: torch.device | None = None) -> list[dict]:
-    """Measure only context lengths supported by the configured model."""
+              precision: str = "fp32", device: torch.device | None = None,
+              max_rope_scaling_factor: float = 2.0) -> list[dict]:
+    """Measure cache on/off; extend beyond the trained window with RoPE scaling."""
     device = device or next(model.parameters()).device
     if new_tokens < 1 or warmup < 0 or repeats < 1:
         raise ValueError("new_tokens/repeats must be positive and warmup nonnegative")
-    max_context = int(model.config.block_size * model.config.rope_scaling_factor)
+    original_config = model.config
+    if max_rope_scaling_factor < original_config.rope_scaling_factor:
+        raise ValueError("max_rope_scaling_factor cannot be below the checkpoint's configured factor")
+    if not float(max_rope_scaling_factor).is_integer():
+        raise ValueError("max_rope_scaling_factor must be an integer multiple")
+    max_context = int(model.config.block_size * max_rope_scaling_factor)
     supported = [length for length in contexts if 1 <= length <= max_context]
     skipped = [length for length in contexts if length not in supported]
     generator = torch.Generator(device=device).manual_seed(seed)
     model.eval()
     results = []
     autocast_dtype = {"fp32": None, "fp16": torch.float16, "bf16": torch.bfloat16}[precision]
-    for length in supported:
-        prompt = torch.randint(model.config.vocab_size, (1, length), generator=generator,
-                               device=device, dtype=torch.long)
-        row = {"context_length": length, "precision": precision, "device": str(device),
-               "skipped_contexts": skipped}
-        for mode, use_cache in (("cache", True), ("no_cache", False)):
-            for _ in range(warmup):
-                with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
-                    _run(model, prompt, new_tokens, use_cache, device)
-            measurements = []
-            for _ in range(repeats):
-                with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
-                    measurements.append(_run(model, prompt, new_tokens, use_cache, device))
-            row[mode] = {
-                key: statistics.median(item[key] for item in measurements)
-                for key in measurements[0]
-            }
-        row["speedup_tokens_per_second"] = row["cache"]["tokens_per_second"] / max(
-            row["no_cache"]["tokens_per_second"], 1e-12)
-        results.append(row)
+    try:
+        for length in supported:
+            # Keep the checkpoint's original RoPE behavior within its trained
+            # window. For longer prompts, use linear position interpolation and
+            # record the factor so the extrapolated measurement is explicit.
+            factor = max(original_config.rope_scaling_factor,
+                         float(math.ceil(length / original_config.block_size)))
+            model.config = replace(original_config, rope_scaling_factor=factor)
+            for block in model.blocks:
+                block.attention.rope_scaling_factor = factor
+            prompt = torch.randint(model.config.vocab_size, (1, length), generator=generator,
+                                   device=device, dtype=torch.long)
+            row = {"context_length": length, "rope_scaling_factor": factor,
+                   "precision": precision, "device": str(device),
+                   "skipped_contexts": skipped}
+            for mode, use_cache in (("cache", True), ("no_cache", False)):
+                for _ in range(warmup):
+                    with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
+                        _run(model, prompt, new_tokens, use_cache, device)
+                measurements = []
+                for _ in range(repeats):
+                    with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
+                        measurements.append(_run(model, prompt, new_tokens, use_cache, device))
+                row[mode] = {
+                    key: statistics.median(item[key] for item in measurements)
+                    for key in measurements[0]
+                }
+            row["speedup_tokens_per_second"] = row["cache"]["tokens_per_second"] / max(
+                row["no_cache"]["tokens_per_second"], 1e-12)
+            results.append(row)
+    finally:
+        model.config = original_config
+        for block in model.blocks:
+            block.attention.rope_scaling_factor = original_config.rope_scaling_factor
     return results
 
 
@@ -103,6 +125,8 @@ def main() -> None:
     parser.add_argument("--warmup", type=int, default=2)
     parser.add_argument("--repeats", type=int, default=5)
     parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--max-rope-scaling-factor", type=float, default=2.0,
+                        help="maximum linear RoPE scaling for prompts beyond checkpoint block_size")
     parser.add_argument("--precision", choices=("fp32", "fp16", "bf16"), default="fp32")
     parser.add_argument("--device", choices=("auto", "cpu", "cuda"), default="auto")
     parser.add_argument("--output", default="reports/benchmark_kv.json")
@@ -114,8 +138,11 @@ def main() -> None:
     model.load_state_dict(checkpoint["model_state"])
     results = benchmark(model, contexts=args.contexts, new_tokens=args.new_tokens,
                         warmup=args.warmup, repeats=args.repeats, seed=args.seed,
-                        precision=args.precision, device=device)
+                        precision=args.precision, device=device,
+                        max_rope_scaling_factor=args.max_rope_scaling_factor)
     report = {"checkpoint": args.checkpoint, "model_config": model.config.__dict__,
+              "rope_scaling_policy": "checkpoint factor within block_size; linear interpolation beyond it, up to max_rope_scaling_factor",
+              "max_rope_scaling_factor": args.max_rope_scaling_factor,
               "seed": args.seed, "warmup": args.warmup, "repeats": args.repeats,
               "first_token_latency_definition": "prompt prefill plus first next-token prediction",
               "next_token_latency_definition": "decode-loop duration per subsequent generated token, excluding prefill and first token",
@@ -126,7 +153,7 @@ def main() -> None:
     output.write_text(json.dumps(report, indent=2), encoding="utf-8")
     csv_path = output.with_suffix(".csv")
     with csv_path.open("w", newline="", encoding="utf-8") as handle:
-        fields = ["context_length", "precision", "device", "mode", "first_token_latency_ms",
+        fields = ["context_length", "rope_scaling_factor", "precision", "device", "mode", "first_token_latency_ms",
                   "next_token_latency_ms", "tokens_per_second", "peak_vram_bytes",
                   "generated_tokens", "speedup_tokens_per_second"]
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -134,6 +161,7 @@ def main() -> None:
         for row in results:
             for mode in ("cache", "no_cache"):
                 writer.writerow({"context_length": row["context_length"],
+                                 "rope_scaling_factor": row["rope_scaling_factor"],
                                  "precision": row["precision"], "device": row["device"],
                                  "mode": mode, **row[mode],
                                  "speedup_tokens_per_second": row["speedup_tokens_per_second"]})

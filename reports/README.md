@@ -1,12 +1,11 @@
 # Reports and run status
 
-The checked-in `benchmark_kv.*` and `benchmark_context.json` are historical
-results from the earlier ~54.3M, block-size-512 configuration. They are retained
-for provenance and must not be cited as measurements for the new ~70.0M,
-context-1024 model.
+`benchmark_kv.*` contains the previous M3 run for contexts 128/512/1024. It
+does not yet include the required 2048-token KV-cache comparison. After running
+the updated M3 notebook, replace these files with the new `benchmark_kv.json`,
+`.csv`, and `.svg`; the JSON/CSV record the per-context RoPE scaling factor.
 
-New Kaggle runs should save their outputs under the notebook output and then be
-downloaded into this directory with a config/commit/GPU record. Expected new
-reports are `benchmark_kv.json`, `benchmark_moe.json`, `benchmark_context.json`,
-and `benchmark_int8.json`; preserve old results under versioned filenames before
-replacing any report.
+`benchmark_context.json` is the M5 NIAH evaluation; `benchmark_moe.json` is
+the M4 Dense/MoE comparison; and `benchmark_int8.json` is the M6 quantization
+evaluation. Keep the matching Kaggle notebook versions and checkpoints as
+provenance.

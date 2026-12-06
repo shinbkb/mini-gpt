@@ -90,13 +90,18 @@ def test_kv_cache_invalid_dimensions():
         KVCache(1).update(1, torch.zeros(1, 1, 1, 2), torch.zeros(1, 1, 1, 2))
 
 
-def test_kv_benchmark_skips_unsupported_contexts():
+def test_kv_benchmark_extends_context_with_rope_scaling_and_skips_above_limit():
     from experiments.benchmark_kv import benchmark
     model = GPT(GPTConfig(vocab_size=17, block_size=8, n_layers=1,
                           d_model=8, n_heads=2, d_ff=16, dropout=0.0)).eval()
-    rows = benchmark(model, contexts=[4, 16], new_tokens=3, warmup=0, repeats=1,
-                     precision="fp32", device=torch.device("cpu"))
-    assert len(rows) == 1 and rows[0]["context_length"] == 4
-    assert rows[0]["skipped_contexts"] == [16]
-    assert rows[0]["cache"]["generated_tokens"] == 3
-    assert rows[0]["cache"]["tokens_per_second"] > 0
+    rows = benchmark(model, contexts=[4, 16, 24], new_tokens=3, warmup=0, repeats=1,
+                     precision="fp32", device=torch.device("cpu"),
+                     max_rope_scaling_factor=2.0)
+    assert [row["context_length"] for row in rows] == [4, 16]
+    assert [row["rope_scaling_factor"] for row in rows] == [1.0, 2.0]
+    assert all(row["skipped_contexts"] == [24] for row in rows)
+    assert rows[1]["cache"]["generated_tokens"] == 3
+    assert rows[1]["cache"]["tokens_per_second"] > 0
+    # A long-context measurement must not leave the model in scaled mode.
+    assert model.config.rope_scaling_factor == 1.0
+    assert all(block.attention.rope_scaling_factor == 1.0 for block in model.blocks)

@@ -1,8 +1,9 @@
 {
-  "checkpoint": "/kaggle/input/datasets/khcbnh/m2output/best.pt",
+  "checkpoint": "runs/long_context/best.pt",
   "method": "linear RoPE position interpolation",
-  "zero_shot": true,
-  "warning": "Checkpoint was trained at its original block_size. Synthetic NIAH is diagnostic, not evidence of long-context training or general retrieval ability.",
+  "checkpoint_configured_context": 2048,
+  "zero_shot": false,
+  "warning": "Synthetic NIAH is diagnostic, not evidence of general retrieval ability; report exact training context and sample counts.",
   "environment": {
     "device": "cuda",
     "torch": "2.11.0+cu130",
@@ -10,253 +11,781 @@
   },
   "results": [
     {
-      "context_length": 512,
+      "context_length": 1024,
       "scaling_factor": 1.0,
       "needle_position": 0.1,
       "correct": 0,
-      "total": 3,
+      "total": 20,
       "accuracy": 0.0,
       "samples": [
         {
           "key": "KEY00",
           "expected": "1237",
-          "generated": "little animals were happy to see the little ",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
           "key": "KEY01",
           "expected": "9156",
-          "generated": "little animals were happy to see the little ",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
           "key": "KEY02",
           "expected": "7075",
-          "generated": "little animals were happy to see the little ",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "context_length": 512,
-      "scaling_factor": 1.0,
-      "needle_position": 0.5,
-      "correct": 0,
-      "total": 3,
-      "accuracy": 0.0,
-      "samples": [
-        {
-          "key": "KEY00",
-          "expected": "1237",
-          "generated": "little animals were happy to be there to ",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
-          "key": "KEY01",
-          "expected": "9156",
-          "generated": "little animals were happy to be there to ",
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " The little rabbit was very happy to be",
           "correct": false
         },
         {
-          "key": "KEY02",
-          "expected": "7075",
-          "generated": "little animals were happy to be there to ",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "context_length": 512,
-      "scaling_factor": 1.0,
-      "needle_position": 0.9,
-      "correct": 0,
-      "total": 3,
-      "accuracy": 0.0,
-      "samples": [
-        {
-          "key": "KEY00",
-          "expected": "1237",
-          "generated": "little animals were happy to see them. They",
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
-          "key": "KEY01",
-          "expected": "9156",
-          "generated": "little animals were happy to see them. They",
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
-          "key": "KEY02",
-          "expected": "7075",
-          "generated": "little animals were happy to see them. They",
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": "The little rabbit was happy to be seen ",
+          "correct": false
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": "The little rabbit was happy to be seen ",
+          "correct": false
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         }
       ]
     },
     {
       "context_length": 1024,
-      "scaling_factor": 2.0,
-      "needle_position": 0.1,
+      "scaling_factor": 1.0,
+      "needle_position": 0.5,
       "correct": 0,
-      "total": 3,
+      "total": 20,
       "accuracy": 0.0,
       "samples": [
         {
           "key": "KEY00",
           "expected": "1237",
-          "generated": " They were all happy and content and the",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
           "key": "KEY01",
           "expected": "9156",
-          "generated": " They were all happy and content and the",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         },
         {
           "key": "KEY02",
           "expected": "7075",
-          "generated": " They were all happy and content and the",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": "The little rabbit was happy to be seen ",
+          "correct": false
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": "The little rabbit was happy to be seen ",
+          "correct": false
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " The little rabbit was happy to be seen",
+          "correct": false
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " The little rabbit was happy to be seen",
           "correct": false
         }
       ]
     },
     {
       "context_length": 1024,
-      "scaling_factor": 2.0,
-      "needle_position": 0.5,
-      "correct": 0,
-      "total": 3,
-      "accuracy": 0.0,
-      "samples": [
-        {
-          "key": "KEY00",
-          "expected": "1237",
-          "generated": " They were all happy and content and the",
-          "correct": false
-        },
-        {
-          "key": "KEY01",
-          "expected": "9156",
-          "generated": " They were all happy and content and the",
-          "correct": false
-        },
-        {
-          "key": "KEY02",
-          "expected": "7075",
-          "generated": " They were all happy and content and the",
-          "correct": false
-        }
-      ]
-    },
-    {
-      "context_length": 1024,
-      "scaling_factor": 2.0,
+      "scaling_factor": 1.0,
       "needle_position": 0.9,
       "correct": 0,
-      "total": 3,
+      "total": 20,
       "accuracy": 0.0,
       "samples": [
         {
           "key": "KEY00",
           "expected": "1237",
-          "generated": " They were all happy and content and the",
+          "generated": " The little rabbit was very happy to be",
           "correct": false
         },
         {
           "key": "KEY01",
           "expected": "9156",
-          "generated": " They were all happy and content and the",
+          "generated": " The little rabbit was very happy to be",
           "correct": false
         },
         {
           "key": "KEY02",
           "expected": "7075",
-          "generated": " They were all happy and content and the",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": "The little rabbit was happy to be seen ",
+          "correct": false
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": "The little rabbit was happy to be seen ",
+          "correct": false
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " The little rabbit was very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " The little rabbit was very happy to be",
           "correct": false
         }
       ]
     },
     {
       "context_length": 2048,
-      "scaling_factor": 4.0,
+      "scaling_factor": 2.0,
       "needle_position": 0.1,
       "correct": 0,
-      "total": 3,
+      "total": 20,
       "accuracy": 0.0,
       "samples": [
         {
           "key": "KEY00",
           "expected": "1237",
-          "generated": " was the trees and the trees trees and",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         },
         {
           "key": "KEY01",
           "expected": "9156",
-          "generated": " was the trees and the trees trees and",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         },
         {
           "key": "KEY02",
           "expected": "7075",
-          "generated": " was the trees and the trees trees and",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " The little animals were scared and didn't",
+          "correct": false
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " The little animals were scared and didn't",
+          "correct": false
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         }
       ]
     },
     {
       "context_length": 2048,
-      "scaling_factor": 4.0,
+      "scaling_factor": 2.0,
       "needle_position": 0.5,
       "correct": 0,
-      "total": 3,
+      "total": 20,
       "accuracy": 0.0,
       "samples": [
         {
           "key": "KEY00",
           "expected": "1237",
-          "generated": " trees was and the the trees trees and",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         },
         {
           "key": "KEY01",
           "expected": "9156",
-          "generated": " trees was and the the trees trees and",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         },
         {
           "key": "KEY02",
           "expected": "7075",
-          "generated": " trees was and the the trees trees and",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " The little animals were scared and didn't",
+          "correct": false
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " The little animals were scared and didn't",
+          "correct": false
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         }
       ]
     },
     {
       "context_length": 2048,
-      "scaling_factor": 4.0,
+      "scaling_factor": 2.0,
       "needle_position": 0.9,
       "correct": 0,
-      "total": 3,
+      "total": 20,
       "accuracy": 0.0,
       "samples": [
         {
           "key": "KEY00",
           "expected": "1237",
-          "generated": " trees was and the the trees trees and",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         },
         {
           "key": "KEY01",
           "expected": "9156",
-          "generated": " trees was and the the forest trees and",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         },
         {
           "key": "KEY02",
           "expected": "7075",
-          "generated": " trees was and the the trees trees and",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": ". The little animals were very happy to ",
+          "correct": false
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": ". The little rabbit was very happy to ",
+          "correct": false
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " The little animals were very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": ". The little animals were very happy to ",
+          "correct": false
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " The little animals were very happy to be",
+          "correct": false
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": ". The little animals were scared and didn'",
+          "correct": false
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": ". The little animals were scared and didn'",
           "correct": false
         }
       ]

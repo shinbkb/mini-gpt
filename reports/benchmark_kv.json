@@ -1,14 +1,19 @@
 {
-  "checkpoint": "runs/dense/best.pt",
+  "checkpoint": "/kaggle/input/notebooks/khcbnh/m2-70m/mini-gpt-m2-70m/runs/dense/best.pt",
   "model_config": {
     "vocab_size": 8000,
-    "block_size": 512,
-    "n_layers": 6,
-    "d_model": 384,
-    "n_heads": 6,
-    "d_ff": 1536,
+    "block_size": 1024,
+    "rope_scaling_factor": 1.0,
+    "n_layers": 12,
+    "d_model": 640,
+    "n_heads": 10,
+    "d_ff": 2944,
     "dropout": 0.1,
-    "tie_weights": true
+    "tie_weights": true,
+    "model_type": "dense",
+    "n_experts": 0,
+    "top_k": 2,
+    "auxiliary_loss_coefficient": 0.01
   },
   "seed": 42,
   "warmup": 2,
@@ -45,49 +50,64 @@
       "context_length": 128,
       "precision": "fp16",
       "device": "cuda",
-      "skipped_contexts": [
-        1024,
-        2048
-      ],
+      "skipped_contexts": [],
       "cache": {
-        "first_token_latency_ms": 7.602160000033109,
-        "next_token_latency_ms": 7.357718380952909,
-        "tokens_per_second": 135.91169819556052,
-        "peak_vram_bytes": 241115136,
+        "first_token_latency_ms": 15.907497000000603,
+        "next_token_latency_ms": 15.434789301587493,
+        "tokens_per_second": 64.78870430043048,
+        "peak_vram_bytes": 1195847680,
         "generated_tokens": 64
       },
       "no_cache": {
-        "first_token_latency_ms": 7.679924000001392,
-        "next_token_latency_ms": 7.539833904761256,
-        "tokens_per_second": 132.62891631717773,
-        "peak_vram_bytes": 243284480,
+        "first_token_latency_ms": 15.338845000002266,
+        "next_token_latency_ms": 15.203365047619222,
+        "tokens_per_second": 65.77491212424682,
+        "peak_vram_bytes": 1192272896,
         "generated_tokens": 64
       },
-      "speedup_tokens_per_second": 1.0247516301085664
+      "speedup_tokens_per_second": 0.9850063224417019
     },
     {
       "context_length": 512,
       "precision": "fp16",
       "device": "cuda",
-      "skipped_contexts": [
-        1024,
-        2048
-      ],
+      "skipped_contexts": [],
       "cache": {
-        "first_token_latency_ms": 7.5269800000228315,
-        "next_token_latency_ms": 7.357652952381368,
-        "tokens_per_second": 135.91290680220808,
-        "peak_vram_bytes": 265649664,
+        "first_token_latency_ms": 16.38060300001598,
+        "next_token_latency_ms": 15.427084603174539,
+        "tokens_per_second": 64.82106151114405,
+        "peak_vram_bytes": 1229028352,
         "generated_tokens": 64
       },
       "no_cache": {
-        "first_token_latency_ms": 7.407921000037732,
-        "next_token_latency_ms": 7.302289841270125,
-        "tokens_per_second": 136.9433454076735,
-        "peak_vram_bytes": 254574080,
+        "first_token_latency_ms": 15.504734999979064,
+        "next_token_latency_ms": 15.183879873015867,
+        "tokens_per_second": 65.85931977617635,
+        "peak_vram_bytes": 1207330816,
         "generated_tokens": 64
       },
-      "speedup_tokens_per_second": 0.9924754386392574
+      "speedup_tokens_per_second": 0.9842352112265838
+    },
+    {
+      "context_length": 1024,
+      "precision": "fp16",
+      "device": "cuda",
+      "skipped_contexts": [],
+      "cache": {
+        "first_token_latency_ms": 16.00263500000665,
+        "next_token_latency_ms": 15.20202573015879,
+        "tokens_per_second": 65.780706976185,
+        "peak_vram_bytes": 1289170432,
+        "generated_tokens": 64
+      },
+      "no_cache": {
+        "first_token_latency_ms": 15.516861000037352,
+        "next_token_latency_ms": 14.939033825396926,
+        "tokens_per_second": 66.93873323320027,
+        "peak_vram_bytes": 1225190912,
+        "generated_tokens": 64
+      },
+      "speedup_tokens_per_second": 0.9827002065757512
     }
   ]
 }
