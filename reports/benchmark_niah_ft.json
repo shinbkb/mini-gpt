@@ -1,0 +1,133 @@
+{
+  "method": "exact four-digit answer match",
+  "baseline_checkpoint": "/kaggle/input/notebooks/khcbnh/m5-2048/mini-gpt-m5-long-context/runs/long_context/best.pt",
+  "finetuned_checkpoint": "runs/niah_ft/best.pt",
+  "baseline_samples": 240,
+  "finetuned_samples": 240,
+  "baseline_accuracy": 0.0,
+  "finetuned_accuracy": 0.0,
+  "accuracy_delta": 0.0,
+  "results": [
+    {
+      "context_length": 128,
+      "needle_position": 0.1,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 128,
+      "needle_position": 0.5,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 128,
+      "needle_position": 0.9,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 512,
+      "needle_position": 0.1,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 512,
+      "needle_position": 0.5,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 512,
+      "needle_position": 0.9,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 1024,
+      "needle_position": 0.1,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 1024,
+      "needle_position": 0.5,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 1024,
+      "needle_position": 0.9,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 2048,
+      "needle_position": 0.1,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 2048,
+      "needle_position": 0.5,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    },
+    {
+      "context_length": 2048,
+      "needle_position": 0.9,
+      "baseline_correct": 0,
+      "finetuned_correct": 0,
+      "total": 20,
+      "baseline_accuracy": 0.0,
+      "finetuned_accuracy": 0.0,
+      "accuracy_delta": 0.0
+    }
+  ],
+  "warning": "Synthetic held-out-key retrieval is a narrow diagnostic, not general language ability."
+}

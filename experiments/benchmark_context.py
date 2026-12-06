@@ -3,12 +3,11 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 from pathlib import Path
 
 import torch
 
-from src.data.niah import make_prompt
+from src.data.niah import make_keys, make_prompt, parse_four_digit_answer
 from src.models.gpt import GPT, GPTConfig
 from src.tokenizer.bpe import ByteLevelBPE
 
@@ -31,6 +30,7 @@ def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[i
     if tokenizer.vocab_size != base_config["vocab_size"]:
         raise ValueError("tokenizer vocabulary size does not match checkpoint")
     results = []
+    benchmark_keys = make_keys(repeats, seed=99173)
     for context in contexts:
         trained_factor = float(base_config.get("rope_scaling_factor", 1.0))
         factor = max(trained_factor, context / base_config["block_size"])
@@ -45,7 +45,7 @@ def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[i
             samples = []
             for sample_idx in range(repeats):
                 answer = f"{(sample_idx * 7919 + 1237) % 10000:04d}"
-                key = f"KEY{sample_idx:02d}"
+                key = benchmark_keys[sample_idx]
                 # ByteLevelBPE is reversible, but require the token sequence to
                 # round-trip before using decoded continuation for exact match.
                 needle = f"Remember: {key} has secret code {answer}."
@@ -54,11 +54,10 @@ def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[i
                 prompt, prompt_text = make_prompt(tokenizer, context, needle, query, position)
                 prompt = prompt.to(device)
                 # Greedy continuation; only a standalone four-digit answer is a hit.
-                generated = model.generate(prompt, max_new_tokens=16, temperature=1.0,
-                                           top_k=1, use_cache=True)
+                generated = model.generate(prompt, max_new_tokens=12, temperature=1.0,
+                                           top_k=1, eos_id=tokenizer.eos_id, use_cache=True)
                 text = tokenizer.decode(generated[0, context:].tolist(), skip_special_tokens=True)
-                match = re.search(r"(?<!\d)(\d{4})(?!\d)", text)
-                predicted = match.group(1) if match else None
+                predicted = parse_four_digit_answer(text)
                 hit = predicted == answer
                 correct += int(hit)
                 samples.append({"key": key, "expected": answer, "generated": text,
@@ -73,6 +72,8 @@ def evaluate(checkpoint: str, tokenizer_path: str, output: str, contexts: list[i
             torch.cuda.empty_cache()
     report = {
         "checkpoint": str(Path(checkpoint)), "method": "linear RoPE position interpolation",
+        "key_format": "KEY-[A-Z0-9]{8}",
+        "answer_match_policy": "generated continuation must contain exactly four digits, then EOS or whitespace only",
         "checkpoint_configured_context": int(base_config["block_size"] * base_config.get("rope_scaling_factor", 1.0)),
         "checkpoint_rope_scaling_factor": float(base_config.get("rope_scaling_factor", 1.0)),
         "evaluation_rope_policy": "preserve checkpoint factor for shorter prompts; increase only when context exceeds checkpoint block_size",

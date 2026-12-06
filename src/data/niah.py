@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import random
+import re
 import string
 
 import torch
@@ -18,6 +19,29 @@ class NIAHExample:
     position: float
     prompt_ids: list[int]
     target_ids: list[int]
+
+
+def make_keys(count: int, *, seed: int) -> list[str]:
+    """Return unique keys in the shared public format used by all splits."""
+    if count <= 0:
+        raise ValueError("count must be positive")
+    rng = random.Random(seed)
+    alphabet = string.ascii_uppercase + string.digits
+    keys: list[str] = []
+    used: set[str] = set()
+    while len(keys) < count:
+        suffix = "".join(rng.choice(alphabet) for _ in range(8))
+        key = f"KEY-{suffix}"
+        if key not in used:
+            keys.append(key)
+            used.add(key)
+    return keys
+
+
+def parse_four_digit_answer(text: str) -> str | None:
+    """Accept only a complete four-digit response (optional surrounding space)."""
+    match = re.fullmatch(r"\s*(\d{4})\s*", text)
+    return match.group(1) if match else None
 
 
 def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
@@ -48,20 +72,24 @@ def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
 def make_examples(tokenizer: ByteLevelBPE, *, count: int, contexts: list[int],
                   positions: list[float], seed: int, split: str,
                   max_context: int = 2040) -> list[NIAHExample]:
-    """Generate deterministic synthetic SFT samples with split-specific keys."""
+    """Generate deterministic SFT samples with a shared key format.
+
+    ``split`` is metadata for the caller only; it is deliberately absent from
+    the visible key so train, validation, and benchmark prompts have the same
+    key distribution. Independent seeds provide disjoint key sets.
+    """
     if count <= 0 or not contexts or any(c < 32 or c > max_context for c in contexts):
         raise ValueError("count and contexts must be positive and within max_context")
     if not positions or any(not 0.0 <= p <= 1.0 for p in positions):
         raise ValueError("positions must be nonempty and within [0, 1]")
     rng = random.Random(seed)
-    alphabet = string.ascii_uppercase + string.digits
+    settings = [(context, position) for context in contexts for position in positions]
+    rng.shuffle(settings)
     examples = []
-    for _ in range(count):
-        suffix = "".join(rng.choice(alphabet) for _ in range(8))
-        key = f"{split.upper()}-{suffix}"
+    keys = make_keys(count, seed=seed)
+    for index, key in enumerate(keys):
         answer = f"{rng.randrange(10000):04d}"
-        context = rng.choice(contexts)
-        position = rng.choice(positions)
+        context, position = settings[index % len(settings)]
         needle = f"Remember: {key} has secret code {answer}."
         query = (f"\nQuestion: What is the secret code for {key}? "
                  "Reply with exactly the four-digit code.\nAnswer:")

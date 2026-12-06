@@ -10,12 +10,11 @@ and preserves the checkpoint RoPE factor for shorter contexts. Its 0/240 score
 means this model did not retrieve the synthetic codes in that benchmark; it is
 not a general language benchmark.
 
-The M5b supervised fine-tuning run is recorded separately as
-`benchmark_niah_ft.json`, with matching `benchmark_niah_ft.csv` and
-`benchmark_niah_ft.svg`. It compares M5 before and after fine-tuning using the
-same held-out `KEY*` benchmark set. Keep both checkpoints and the Kaggle notebook
-version as provenance. Do not replace the original M5 report with the tuned
-result.
+The first M5b supervised fine-tuning run is recorded as `benchmark_niah_ft.*`.
+It stayed at 0/240 exact match. The follow-up notebook uses the same visible key
+format across splits and records free-generation validation exact match; save
+its separate `benchmark_niah_sft_v2_*` reports and checkpoints for comparison.
+Keep the original M5 report and first M5b output as provenance.
 
 `benchmark_moe.json` is the M4 Dense/MoE comparison, and
 `benchmark_int8.json` is the M6 quantization evaluation.

@@ -1,0 +1,2056 @@
+{
+  "checkpoint": "runs/niah_ft/best.pt",
+  "method": "linear RoPE position interpolation",
+  "checkpoint_configured_context": 2048,
+  "checkpoint_rope_scaling_factor": 2.0,
+  "evaluation_rope_policy": "preserve checkpoint factor for shorter prompts; increase only when context exceeds checkpoint block_size",
+  "zero_shot": false,
+  "warning": "Synthetic NIAH is diagnostic, not evidence of general retrieval ability; report exact training context and sample counts.",
+  "environment": {
+    "device": "cuda",
+    "torch": "2.11.0+cu130",
+    "gpu": "Tesla T4"
+  },
+  "results": [
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 0325OnceOnce upon a time,",
+          "predicted_answer": "0325",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 0752OnceOnce upon a time,",
+          "predicted_answer": "0752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 0752OnceOnce upon a time,",
+          "predicted_answer": "0752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3232OnceOnce upon a time,",
+          "predicted_answer": "3232",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 0325OnceOnce upon a time,",
+          "predicted_answer": "0325",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 0325OnceOnce upon a time,",
+          "predicted_answer": "0325",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 6257OnceOnce upon a time,",
+          "predicted_answer": "6257",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 0752OnceOnce, there was a",
+          "predicted_answer": "0752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 0752OnceOnce upon a time,",
+          "predicted_answer": "0752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9725OnceOnce upon a time,",
+          "predicted_answer": "9725",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 2223Once upon a time, there",
+          "predicted_answer": "2223",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 2222OnceOnce upon a time,",
+          "predicted_answer": "2222",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 2222OnceOnce upon a time,",
+          "predicted_answer": "2222",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3232OnceOnce upon a time,",
+          "predicted_answer": "3232",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 2325OnceOnce upon a time,",
+          "predicted_answer": "2325",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 2225OnceOnce upon a time,",
+          "predicted_answer": "2225",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 2257OnceOnce upon a time,",
+          "predicted_answer": "2257",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 2225OnceOnce upon a time,",
+          "predicted_answer": "2225",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 2227OnceOnce upon a time,",
+          "predicted_answer": "2227",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9122OnceOnce upon a time,",
+          "predicted_answer": "9122",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 0755OnceOnceOnce upon a ",
+          "predicted_answer": "0755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 0755OnceOnceOnce upon a ",
+          "predicted_answer": "0755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 0752OnceOnceOnce upon a ",
+          "predicted_answer": "0752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3075OnceOnce upon a time,",
+          "predicted_answer": "3075",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 0755OnceOnceOnce upon a ",
+          "predicted_answer": "0755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 0755OnceOnce upon a time,",
+          "predicted_answer": "0755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 6257OnceOnceOnce upon a ",
+          "predicted_answer": "6257",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 0752OnceOnceOnce upon a ",
+          "predicted_answer": "0752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4757OnceOnceOnce upon a ",
+          "predicted_answer": "4757",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9757OnceOnceOnce upon a ",
+          "predicted_answer": "9757",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 4757OnceOnce upon a time,",
+          "predicted_answer": "4757",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4752OnceOnceOnce upon a ",
+          "predicted_answer": "4752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4752OnceOnceOnce upon a ",
+          "predicted_answer": "4752",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3255OnceOnce upon a time,",
+          "predicted_answer": "3255",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 4757OnceOnce upon a time,",
+          "predicted_answer": "4757",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 4755OnceOnce upon a time,",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 6257OnceOnceOnce upon a ",
+          "predicted_answer": "6257",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4757OnceOnceOnce upon a ",
+          "predicted_answer": "4757",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9757OnceOnceOnce upon a ",
+          "predicted_answer": "9757",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3955OnceOnceOnce upon a ",
+          "predicted_answer": "3955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 0307OnceOnceOnce upon a ",
+          "predicted_answer": "0307",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 4755OnceOnce upon a time,",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4325OnceOnceOnce upon a ",
+          "predicted_answer": "4325",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3255OnceOnce upon a time,",
+          "predicted_answer": "3255",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 3255OnceOnce upon a time,",
+          "predicted_answer": "3255",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 4075OnceOnceOnce upon a ",
+          "predicted_answer": "4075",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4755OnceOnceOnce upon a ",
+          "predicted_answer": "4755",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9159OnceOnceOnce upon a ",
+          "predicted_answer": "9159",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 4953OnceOnceOnce upon a ",
+          "predicted_answer": "4953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4485OnceOnceOnce upon a ",
+          "predicted_answer": "4485",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9588OnceOnceOnce upon a ",
+          "predicted_answer": "9588",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 4953OnceOnceOnce upon a ",
+          "predicted_answer": "4953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 4953OnceOnceOnce upon a ",
+          "predicted_answer": "4953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9588OnceOnceOnce upon a ",
+          "predicted_answer": "9588",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 9539OnceOnceOnce upon a ",
+          "predicted_answer": "9539",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 9539OnceOnceOnce upon a ",
+          "predicted_answer": "9539",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 9539OnceOnceOnce upon a ",
+          "predicted_answer": "9539",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9539OnceOnceOnce upon a ",
+          "predicted_answer": "9539",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4955OnceOnceOnce upon a ",
+          "predicted_answer": "4955",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4953OnceOnceOnce upon a ",
+          "predicted_answer": "4953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 4953OnceOnceOnce upon a ",
+          "predicted_answer": "4953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 4953OnceOnceOnce upon a ",
+          "predicted_answer": "4953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 9758OnceOnceOnce upon a ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 9758OnceOnceOnce upon a ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9758OnceOnceOnce upon a ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 9777OnceOnceOnce upon a ",
+          "predicted_answer": "9777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3958OnceOnceOnce upon a ",
+          "predicted_answer": "3958",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9758OnceOnceOnce upon a ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 9583OnceOnceOnceOnce upon ",
+          "predicted_answer": "9583",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 9759OnceOnceOnceOnce upon ",
+          "predicted_answer": "9759",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 9753OnceOnceOnceOnce upon ",
+          "predicted_answer": "9753",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 9588OnceOnceOnceOnce upon ",
+          "predicted_answer": "9588",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 9588OnceOnceOnceOnce upon ",
+          "predicted_answer": "9588",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 9753OnceOnceOnceOnce upon ",
+          "predicted_answer": "9753",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 9753OnceOnceOnceOnce upon ",
+          "predicted_answer": "9753",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4488OnceOnceOnceOnce upon ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 9753OnceOnceOnceOnce upon ",
+          "predicted_answer": "9753",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4488OnceOnceOnceOnce upon ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 9758OnceOnceOnceOnce upon ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 9739OnceOnceOnce upon a ",
+          "predicted_answer": "9739",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 9758OnceOnceOnceOnce upon ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 9758OnceOnceOnceOnce upon ",
+          "predicted_answer": "9758",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3953OnceOnceOnce upon a ",
+          "predicted_answer": "3953",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 9395OnceOnceOnce upon a ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4488OnceOnceOnceOnce upon ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 9753OnceOnceOnceOnce upon ",
+          "predicted_answer": "9753",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4488OnceOnceOnceOnce upon ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 9395OnceOnceOnceOnce upon ",
+          "predicted_answer": "9395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3939OnceOnceOnce upon a ",
+          "predicted_answer": "3939",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3339OnceOnceOnce upon a ",
+          "predicted_answer": "3339",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3939OnceOnceOnce upon a ",
+          "predicted_answer": "3939",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3339OnceOnceOnce upon a ",
+          "predicted_answer": "3339",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 3988OnceOnceOnce upon a ",
+          "predicted_answer": "3988",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " 4398OnceOnceOnce upon a ",
+          "predicted_answer": "4398",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " 3939OnceOnceOnce upon a ",
+          "predicted_answer": "3939",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " 4398OnceOnceOnce upon a ",
+          "predicted_answer": "4398",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " 4395OnceOnceOnce upon a ",
+          "predicted_answer": "4395",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " 3939OnceOnceOnce upon a ",
+          "predicted_answer": "3939",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " 4448OnceOnceOnce upon a ",
+          "predicted_answer": "4448",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " 4488OnceOnceOnce upon a ",
+          "predicted_answer": "4488",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    }
+  ]
+}

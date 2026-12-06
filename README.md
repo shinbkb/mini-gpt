@@ -167,11 +167,13 @@ hợp là diagnostic, không phải thước đo toàn diện về năng lực t
 ## M5b — Supervised fine-tuning cho NIAH
 
 `experiments/finetune_niah.py` fine-tunes các trọng số Dense từ checkpoint M5
-bằng dữ liệu key/value tổng hợp. Train dùng key `TRAIN-*`, validation dùng
-`VALID-*`, còn benchmark giữ key `KEY00…`, nên không lặp lại cặp key/code của
-benchmark. Loss chỉ tính trên code trả lời và EOS; prompt truy xuất không bị tính
-như mục tiêu ngôn ngữ. Context huấn luyện 512/1024/2040 giữ phần trả lời trong
-cửa sổ 2048 token.
+bằng dữ liệu key/value tổng hợp. Train, validation và benchmark dùng cùng định
+dạng key `KEY-XXXXXXXX`, nhưng tạo các key rời nhau theo seed. Loss chỉ tính trên
+code trả lời và EOS; prompt truy xuất không bị tính như mục tiêu ngôn ngữ.
+Context huấn luyện 512/1024/2040 giữ phần trả lời trong cửa sổ 2048 token.
+Mỗi lần đánh giá ngoài teacher-forced loss còn sinh tự do trên tối đa 64 mẫu
+validation và ghi exact-match theo context/vị trí. `best.pt` được chọn theo
+exact-match, rồi dùng validation loss để phân xử khi bằng điểm.
 
 ```bash
 python -m experiments.finetune_niah \
@@ -186,10 +188,11 @@ python -m experiments.benchmark_context \
   --output reports/benchmark_niah_after.json
 ```
 
-`notebooks/07_niah_finetune.ipynb` chạy fine-tune và so sánh checkpoint M5 trước/sau;
-report tổng hợp tạo JSON, CSV và SVG. Cần lưu cả `runs/niah_ft/best.pt` và
-`last.pt` từ Kaggle Output. Không dùng kết quả validation để tuyên bố năng lực
-tổng quát; benchmark `KEY*` là held-out theo key, nhưng cùng họ tác vụ tổng hợp.
+Lần chạy `07_niah_finetune.ipynb` có validation loss giảm nhưng exact-match
+held-out vẫn 0/240. Notebook `08_niah_sft_diagnostics.ipynb` lặp lại cùng ngân
+sách fine-tune để cô lập ảnh hưởng của key format thống nhất và bổ sung
+free-generation validation. Báo cáo lượt mới dùng tên
+`benchmark_niah_sft_v2_*`. NIAH tổng hợp không đo năng lực ngôn ngữ tổng quát.
 
 ## M6 — INT8 weight-only PTQ
 

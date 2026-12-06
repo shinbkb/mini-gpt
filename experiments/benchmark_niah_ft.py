@@ -18,6 +18,10 @@ def compare(baseline_path: str, finetuned_path: str, output_path: str) -> dict:
     rows = []
     for context, position in sorted(before):
         base, tuned = before[(context, position)], after[(context, position)]
+        base_pairs = [(sample["key"], sample["expected"]) for sample in base.get("samples", [])]
+        tuned_pairs = [(sample["key"], sample["expected"]) for sample in tuned.get("samples", [])]
+        if base_pairs != tuned_pairs:
+            raise ValueError("baseline and fine-tuned reports must evaluate identical key/answer pairs")
         rows.append({"context_length": context, "needle_position": position,
                      "baseline_correct": int(base["correct"]),
                      "finetuned_correct": int(tuned["correct"]),

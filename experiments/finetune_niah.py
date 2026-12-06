@@ -12,7 +12,8 @@ import time
 import torch
 import torch.nn.functional as F
 
-from src.data.niah import NIAHExample, collate_examples, make_examples
+from src.data.niah import (NIAHExample, collate_examples, make_examples, make_keys,
+                           parse_four_digit_answer)
 from src.environment import environment_info, seed_everything
 from src.models.gpt import GPT, GPTConfig
 from src.tokenizer.bpe import ByteLevelBPE
@@ -43,6 +44,35 @@ def _validation_loss(model: GPT, examples: list[NIAHExample], *, pad_id: int,
     return total_loss / max(total_tokens, 1)
 
 
+@torch.inference_mode()
+def _validation_generation(model: GPT, examples: list[NIAHExample], *,
+                          tokenizer: ByteLevelBPE, device: torch.device,
+                          precision: str, sample_count: int = 64) -> dict:
+    """Measure free-generation exact match, in addition to teacher-forced loss."""
+    model.eval()
+    selected = examples[:min(sample_count, len(examples))]
+    correct = 0
+    groups: dict[str, dict[str, int]] = {}
+    for example in selected:
+        prompt = torch.tensor([example.prompt_ids], dtype=torch.long, device=device)
+        with _autocast(device, precision):
+            generated = model.generate(prompt, max_new_tokens=12, temperature=1.0,
+                                       top_k=1, eos_id=tokenizer.eos_id, use_cache=True)
+        answer_text = tokenizer.decode(generated[0, len(example.prompt_ids):].tolist(),
+                                       skip_special_tokens=True)
+        predicted = parse_four_digit_answer(answer_text)
+        hit = predicted == example.answer
+        correct += int(hit)
+        for label in (f"context_{example.context_length}",
+                      f"position_{example.position:.1f}"):
+            stats = groups.setdefault(label, {"correct": 0, "total": 0})
+            stats["correct"] += int(hit)
+            stats["total"] += 1
+    model.train()
+    return {"correct": correct, "total": len(selected),
+            "accuracy": correct / max(len(selected), 1), "groups": groups}
+
+
 def _save_checkpoint(path: Path, *, model: GPT, step: int, best_val: float,
                      run_config: dict, base_checkpoint: str) -> None:
     payload = {"format_version": 1, "model_config": model.config.__dict__,
@@ -59,13 +89,14 @@ def train(checkpoint_path: str, tokenizer_path: str, output_dir: str, *,
           contexts: list[int] | None = None, positions: list[float] | None = None,
           batch_size: int = 1, gradient_accumulation_steps: int = 2,
           learning_rate: float = 1e-5, eval_interval: int = 100,
+          generation_eval_count: int = 64,
           seed: int = 7301, device_name: str = "auto",
           precision: str = "fp16") -> dict:
     """Fine-tune all Dense weights; split-specific random keys prevent overlap."""
     contexts = contexts or [512, 1024, 2040]
     positions = positions or [0.1, 0.5, 0.9]
     if min(steps, train_count, validation_count, batch_size,
-           gradient_accumulation_steps, eval_interval) <= 0:
+           gradient_accumulation_steps, eval_interval, generation_eval_count) <= 0:
         raise ValueError("steps, sample counts, batch sizes and eval interval must be positive")
     if learning_rate <= 0 or precision not in {"fp32", "fp16", "bf16"}:
         raise ValueError("learning_rate must be positive and precision fp32/fp16/bf16")
@@ -94,8 +125,17 @@ def train(checkpoint_path: str, tokenizer_path: str, output_dir: str, *,
     validation_examples = make_examples(tokenizer, count=validation_count, contexts=contexts,
                                         positions=positions, seed=seed + 1, split="VALID",
                                         max_context=max_context)
-    if {item.key for item in train_examples} & {item.key for item in validation_examples}:
+    train_keys = {item.key for item in train_examples}
+    validation_keys = {item.key for item in validation_examples}
+    if train_keys & validation_keys:
         raise AssertionError("train/validation synthetic keys overlap")
+    benchmark_keys = set(make_keys(4096, seed=99173))
+    if (train_keys | validation_keys) & benchmark_keys:
+        raise AssertionError("training/validation keys overlap with benchmark keys")
+    if any(len(key) != 12 or not key.startswith("KEY-") or
+           any(char not in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789" for char in key[4:])
+           for key in train_keys | validation_keys):
+        raise AssertionError("all splits must use the common KEY-XXXXXXXX format")
 
     model = GPT(config).to(device)
     model.load_state_dict(raw["model_state"])
@@ -114,6 +154,8 @@ def train(checkpoint_path: str, tokenizer_path: str, output_dir: str, *,
     metrics_path = destination / "metrics.jsonl"
     metrics_path.write_text("", encoding="utf-8")
     best_val = float("inf")
+    best_generation_accuracy = -1.0
+    best_selection_loss = float("inf")
     best_step = 0
     seen_tokens = 0
     start_time = time.perf_counter()
@@ -144,10 +186,17 @@ def train(checkpoint_path: str, tokenizer_path: str, output_dir: str, *,
             val_loss = _validation_loss(model, validation_examples, pad_id=pad_id,
                                         device=device, precision=precision,
                                         batch_size=batch_size)
+            val_generation = _validation_generation(
+                model, validation_examples, tokenizer=tokenizer, device=device,
+                precision=precision, sample_count=generation_eval_count)
             elapsed = max(time.perf_counter() - start_time, 1e-9)
             record = {"step": step, "train_loss": sum(loss_values) / len(loss_values),
                       "validation_answer_loss": val_loss,
                       "validation_answer_perplexity": math.exp(val_loss),
+                      "validation_generation_exact_match": val_generation["accuracy"],
+                      "validation_generation_correct": val_generation["correct"],
+                      "validation_generation_total": val_generation["total"],
+                      "validation_generation_groups": val_generation["groups"],
                       "learning_rate": scheduler.get_last_lr()[0],
                       "tokens_seen": seen_tokens, "supervised_answer_tokens": supervised,
                       "training_seconds": elapsed,
@@ -168,19 +217,29 @@ def train(checkpoint_path: str, tokenizer_path: str, output_dir: str, *,
                                               "contexts": contexts,
                                               "positions": positions,
                                               "train_examples": train_count,
-                                              "validation_examples": validation_count},
+                                              "validation_examples": validation_count,
+                                              "generation_eval_count": generation_eval_count,
+                                              "key_format": "KEY-[A-Z0-9]{8}"},
                                  "seed": seed, "environment": environment_info(seed)},
                              base_checkpoint=checkpoint_path)
-            if val_loss < best_val:
-                best_val, best_step = val_loss, step
+            best_val = min(best_val, val_loss)
+            if (val_generation["accuracy"] > best_generation_accuracy or
+                    (val_generation["accuracy"] == best_generation_accuracy and
+                     val_loss < best_selection_loss)):
+                best_generation_accuracy = val_generation["accuracy"]
+                best_selection_loss = val_loss
+                best_step = step
                 shutil.copy2(destination / "last.pt", destination / "best.pt")
             model.train()
 
     return {"output_dir": str(destination), "steps": steps, "best_step": best_step,
             "best_validation_answer_loss": best_val,
+            "best_checkpoint_validation_answer_loss": best_selection_loss,
+            "best_validation_generation_exact_match": best_generation_accuracy,
             "train_examples": train_count, "validation_examples": validation_count,
-            "train_key_prefix": "TRAIN-", "validation_key_prefix": "VALID-",
-            "benchmark_key_prefix": "KEY", "device": str(device), "precision": precision}
+            "key_format": "KEY-[A-Z0-9]{8}",
+            "train_validation_keys_disjoint": True,
+            "device": str(device), "precision": precision}
 
 
 def main() -> None:
@@ -197,6 +256,7 @@ def main() -> None:
     parser.add_argument("--gradient-accumulation-steps", type=int, default=2)
     parser.add_argument("--learning-rate", type=float, default=1e-5)
     parser.add_argument("--eval-interval", type=int, default=100)
+    parser.add_argument("--generation-eval-count", type=int, default=64)
     parser.add_argument("--seed", type=int, default=7301)
     parser.add_argument("--device", choices=["auto", "cpu", "cuda"], default="auto")
     parser.add_argument("--precision", choices=["fp32", "fp16", "bf16"], default="fp16")
@@ -206,6 +266,7 @@ def main() -> None:
                    contexts=args.contexts, positions=args.positions, batch_size=args.batch_size,
                    gradient_accumulation_steps=args.gradient_accumulation_steps,
                    learning_rate=args.learning_rate, eval_interval=args.eval_interval,
+                   generation_eval_count=args.generation_eval_count,
                    seed=args.seed, device_name=args.device, precision=args.precision)
     print(json.dumps(result, indent=2))
 

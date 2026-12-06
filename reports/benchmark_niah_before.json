@@ -1,0 +1,2056 @@
+{
+  "checkpoint": "/kaggle/input/notebooks/khcbnh/m5-2048/mini-gpt-m5-long-context/runs/long_context/best.pt",
+  "method": "linear RoPE position interpolation",
+  "checkpoint_configured_context": 2048,
+  "checkpoint_rope_scaling_factor": 2.0,
+  "evaluation_rope_policy": "preserve checkpoint factor for shorter prompts; increase only when context exceeds checkpoint block_size",
+  "zero_shot": false,
+  "warning": "Synthetic NIAH is diagnostic, not evidence of general retrieval ability; report exact training context and sample counts.",
+  "environment": {
+    "device": "cuda",
+    "torch": "2.11.0+cu130",
+    "gpu": "Tesla T4"
+  },
+  "results": [
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"Oh, that sounds like fun! Can ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"Ready, set, set, go!\"\nThe ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"Oh, that sounds like fun!\"\nThe ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"Oh, that's right, let's ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"Ready, set, set, go!\"\nThe ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"Ready or not, here I am!\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"Oh, that's right, let's ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"Ready or not, here I am!\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"Ready or not, here I am!\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"Ready or not, here I am!\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the treasure map! We are",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map ever since ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map ever since ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map ever since ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map ever since ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map ever since ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map ever since ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match of the animals ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map! We can",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map ever seen ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure chest in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure chest in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the match of the bell ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"Oh no! What have we done?\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure chest in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the match box in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the match of the stars ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match of the bell ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure chest in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure chest in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the match box in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY00",
+          "expected": "1237",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY01",
+          "expected": "9156",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY02",
+          "expected": "7075",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY03",
+          "expected": "4994",
+          "generated": " \"We found the treasure chest in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY04",
+          "expected": "2913",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY05",
+          "expected": "0832",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY06",
+          "expected": "8751",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY07",
+          "expected": "6670",
+          "generated": " \"We found the treasure map ever we ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY08",
+          "expected": "4589",
+          "generated": " \"We found the treasure map! We must",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY09",
+          "expected": "2508",
+          "generated": " \"We found the treasure map ever and ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY10",
+          "expected": "0427",
+          "generated": " \"Oh no! What have we done?\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY11",
+          "expected": "8346",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY12",
+          "expected": "6265",
+          "generated": " \"Oh no! What have we done?\"\n",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY13",
+          "expected": "4184",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY14",
+          "expected": "2103",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY15",
+          "expected": "0022",
+          "generated": " \"We found the match box in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY16",
+          "expected": "7941",
+          "generated": " \"We found the treasure map! We need",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY17",
+          "expected": "5860",
+          "generated": " \"We found the treasure map in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY18",
+          "expected": "3779",
+          "generated": " \"We found the treasure map! We must",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY19",
+          "expected": "1698",
+          "generated": " \"We found the match match in the ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    }
+  ]
+}
