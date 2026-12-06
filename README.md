@@ -160,8 +160,36 @@ python train.py --config configs/long_context.yaml --max-steps 2000 \
 ```
 
 `notebooks/05_long_context_niah.ipynb` thực hiện continued training rồi mới chạy
-NIAH ở context 1024/2048, needle đầu/giữa/cuối. NIAH tổng hợp là diagnostic, không
-phải thước đo toàn diện về năng lực truy xuất.
+NIAH ở context 128/512/1024/2048, needle đầu/giữa/cuối. Kết quả hiện tại là
+0/240; đây là năng lực truy xuất chưa đạt, không phải lỗi benchmark. NIAH tổng
+hợp là diagnostic, không phải thước đo toàn diện về năng lực truy xuất.
+
+## M5b — Supervised fine-tuning cho NIAH
+
+`experiments/finetune_niah.py` fine-tunes các trọng số Dense từ checkpoint M5
+bằng dữ liệu key/value tổng hợp. Train dùng key `TRAIN-*`, validation dùng
+`VALID-*`, còn benchmark giữ key `KEY00…`, nên không lặp lại cặp key/code của
+benchmark. Loss chỉ tính trên code trả lời và EOS; prompt truy xuất không bị tính
+như mục tiêu ngôn ngữ. Context huấn luyện 512/1024/2040 giữ phần trả lời trong
+cửa sổ 2048 token.
+
+```bash
+python -m experiments.finetune_niah \
+  --checkpoint runs/long_context/best.pt \
+  --tokenizer artifacts/tokenizer.json \
+  --steps 1000 --device cuda
+
+python -m experiments.benchmark_context \
+  --checkpoint runs/niah_ft/best.pt --tokenizer artifacts/tokenizer.json \
+  --contexts 128 512 1024 2048 --factors 2 \
+  --positions 0.1 0.5 0.9 --repeats 20 \
+  --output reports/benchmark_niah_after.json
+```
+
+`notebooks/07_niah_finetune.ipynb` chạy fine-tune và so sánh checkpoint M5 trước/sau;
+report tổng hợp tạo JSON, CSV và SVG. Cần lưu cả `runs/niah_ft/best.pt` và
+`last.pt` từ Kaggle Output. Không dùng kết quả validation để tuyên bố năng lực
+tổng quát; benchmark `KEY*` là held-out theo key, nhưng cùng họ tác vụ tổng hợp.
 
 ## M6 — INT8 weight-only PTQ
 

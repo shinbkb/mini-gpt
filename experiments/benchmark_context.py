@@ -8,36 +8,9 @@ from pathlib import Path
 
 import torch
 
+from src.data.niah import make_prompt
 from src.models.gpt import GPT, GPTConfig
 from src.tokenizer.bpe import ByteLevelBPE
-
-
-def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
-                query: str, position: float) -> tuple[torch.Tensor, str]:
-    """Place a fact in the context and append its query at the prompt's end."""
-    if total_tokens < 8 or not 0.0 <= position <= 1.0:
-        raise ValueError("total_tokens must be >= 8 and position in [0, 1]")
-    filler = "The meadow was quiet and the little animals wandered through the forest. "
-    prefix_ids = tokenizer.encode(filler)
-    needle_ids = tokenizer.encode(needle)
-    query_ids = tokenizer.encode(query)
-    if tokenizer.decode(needle_ids) != needle or tokenizer.decode(query_ids) != query:
-        raise ValueError("needle and query must round-trip through the tokenizer")
-    filler_budget = total_tokens - len(needle_ids) - len(query_ids)
-    if filler_budget < 0:
-        raise ValueError("needle and final query are too long for requested context")
-    body_ids = []
-    while len(body_ids) < filler_budget:
-        body_ids.extend(prefix_ids)
-    body_ids = body_ids[:filler_budget]
-    start = min(int(len(body_ids) * position), len(body_ids))
-    ids = body_ids[:start] + needle_ids + body_ids[start:] + query_ids
-    if len(ids) != total_tokens:
-        raise AssertionError("constructed prompt does not match requested token length")
-    decoded = tokenizer.decode(ids)
-    if not decoded.endswith(query) or decoded.count(needle) != 1:
-        raise AssertionError("prompt must contain one needle and end with its query")
-    return torch.tensor([ids], dtype=torch.long), decoded
 
 
 @torch.inference_mode()
