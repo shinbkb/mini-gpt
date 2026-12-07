@@ -1,0 +1,186 @@
+{
+  "source_commit": "be8b796eae2f986c13394b024cc160d55cfbf7a6",
+  "baseline": {
+    "correct": 0,
+    "total": 240,
+    "accuracy": 0.0,
+    "by_context_position": [
+      {
+        "context": 128,
+        "position": 0.1,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 128,
+        "position": 0.5,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 128,
+        "position": 0.9,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 512,
+        "position": 0.1,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 512,
+        "position": 0.5,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 512,
+        "position": 0.9,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 1024,
+        "position": 0.1,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 1024,
+        "position": 0.5,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 1024,
+        "position": 0.9,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 2040,
+        "position": 0.1,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 2040,
+        "position": 0.5,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      },
+      {
+        "context": 2040,
+        "position": 0.9,
+        "correct": 0,
+        "total": 20,
+        "accuracy": 0.0
+      }
+    ]
+  },
+  "curriculum": {
+    "correct": 239,
+    "total": 240,
+    "accuracy": 0.9958333333333333,
+    "by_context_position": [
+      {
+        "context": 128,
+        "position": 0.1,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 128,
+        "position": 0.5,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 128,
+        "position": 0.9,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 512,
+        "position": 0.1,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 512,
+        "position": 0.5,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 512,
+        "position": 0.9,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 1024,
+        "position": 0.1,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 1024,
+        "position": 0.5,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 1024,
+        "position": 0.9,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 2040,
+        "position": 0.1,
+        "correct": 19,
+        "total": 20,
+        "accuracy": 0.95
+      },
+      {
+        "context": 2040,
+        "position": 0.5,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      },
+      {
+        "context": 2040,
+        "position": 0.9,
+        "correct": 20,
+        "total": 20,
+        "accuracy": 1.0
+      }
+    ]
+  },
+  "checkpoint": "runs/niah_curriculum_20261207_042151/tier3_long/best.pt"
+}

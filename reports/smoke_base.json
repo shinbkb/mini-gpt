@@ -1,0 +1,188 @@
+{
+  "checkpoint": "/kaggle/input/notebooks/khcbnh/m5-2048/mini-gpt-m5-long-context/runs/long_context/best.pt",
+  "method": "linear RoPE position interpolation",
+  "key_format": "KEY-[A-Z0-9]{8}",
+  "answer_match_policy": "generated continuation must contain exactly four digits, then EOS or whitespace only",
+  "checkpoint_configured_context": 2048,
+  "checkpoint_rope_scaling_factor": 2.0,
+  "evaluation_rope_policy": "preserve checkpoint factor for shorter prompts; increase only when context exceeds checkpoint block_size",
+  "zero_shot": false,
+  "warning": "Synthetic NIAH is diagnostic, not evidence of general retrieval ability; report exact training context and sample counts.",
+  "environment": {
+    "device": "cuda",
+    "torch": "2.11.0+cu130",
+    "gpu": "Tesla T4"
+  },
+  "results": [
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " \"Ready, set, set, go",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " \"Oh, I think I am",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " \"We found the treasure map!",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " \"Ready, set, set, go",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " \"We found the treasure map ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " \"Ready, set, set, go",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " \"Oh, that sounds like fun",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " \"Is it a secret secret ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " \"Oh, that sounds like fun",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " \"Is it a secret secret ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " \"Is it a secret secret ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " \"Is it a secret secret?\".",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " \"Is it a secret map?\"",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " \"We found the treasure map ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " \"Ready, set, set, go",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " \"Is it a secret map?\".",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " \"Is it a secret secret ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " \"Ready, set, set, go",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " \"Is it a secret secret ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " \"Is it a secret secret ",
+          "predicted_answer": null,
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    }
+  ]
+}
