@@ -1,9 +1,10 @@
 import pytest
 import torch
 
-from src.data.niah import (collate_examples, make_examples, make_keys,
+from src.data.niah import (CURRICULUM_FILLERS, DEFAULT_FILLER, collate_examples,
+                           make_examples, make_keys, make_needle, make_query,
                            parse_four_digit_answer)
-from experiments.finetune_niah import _validation_generation
+from experiments.finetune_niah import _validation_generation, set_dropout
 from experiments.benchmark_context import evaluate, make_prompt
 from src.models.gpt import GPT, GPTConfig
 from src.tokenizer.bpe import ByteLevelBPE
@@ -111,9 +112,69 @@ def test_validation_generation_uses_stopping_token_and_reports_group_accuracy(to
     result = _validation_generation(model, [example], tokenizer=tokenizer,
                                     device=torch.device("cpu"), precision="fp32")
     assert result["accuracy"] == 1.0
+    assert result["format_accuracy"] == 1.0
+    assert result["digit_accuracy"] == 1.0
     assert result["groups"]["context_128"] == {"correct": 1, "total": 1}
     assert result["groups"]["position_0.5"] == {"correct": 1, "total": 1}
     assert model.training
+
+
+def test_validation_generation_reports_format_without_exact_digit_copy(tokenizer):
+    example = make_examples(tokenizer, count=1, contexts=[128], positions=[0.5],
+                            seed=32, split="valid", max_context=256)[0]
+    wrong = tokenizer.encode(" 7777", add_eos=True)
+
+    class FormatOnlyGenerator:
+        training = True
+
+        def eval(self):
+            self.training = False
+
+        def train(self):
+            self.training = True
+
+        def generate(self, prompt, *, max_new_tokens, temperature, top_k, eos_id, use_cache):
+            return torch.cat((prompt, torch.tensor([wrong], device=prompt.device)), dim=1)
+
+    result = _validation_generation(FormatOnlyGenerator(), [example], tokenizer=tokenizer,
+                                    device=torch.device("cpu"), precision="fp32")
+    assert example.answer != "7777"
+    assert result["accuracy"] == 0.0
+    assert result["format_accuracy"] == 1.0
+    assert 0.0 <= result["digit_accuracy"] < 1.0
+
+
+def test_curriculum_prompts_mark_needle_and_rotate_fillers(tokenizer):
+    needle = make_needle("KEY-ABCDEFGH", "1237", mark=True)
+    query = make_query("KEY-ABCDEFGH")
+    ids, prompt = make_prompt(tokenizer, 160, needle, query, 1.0,
+                              fillers=CURRICULUM_FILLERS)
+    assert ids.shape == (1, 160)
+    assert prompt.endswith(query)
+    assert ">>> Remember: KEY-ABCDEFGH has secret code 1237. <<<" in prompt
+    assert prompt.count(needle) == 1
+    assert any(filler.strip() and filler.strip() in prompt
+               for filler in CURRICULUM_FILLERS if filler != DEFAULT_FILLER)
+
+
+def test_make_examples_can_use_training_scaffolding(tokenizer):
+    examples = make_examples(tokenizer, count=3, contexts=[128], positions=[1.0],
+                             seed=41, split="train", max_context=256,
+                             fillers=CURRICULUM_FILLERS, mark_needle=True)
+    decoded = tokenizer.decode(examples[0].prompt_ids)
+    assert decoded.endswith(make_query(examples[0].key))
+    assert make_needle(examples[0].key, examples[0].answer, mark=True) in decoded
+
+
+def test_set_dropout_clears_attention_and_ffn_rates():
+    config = GPTConfig(vocab_size=32, block_size=16, n_layers=1, d_model=8,
+                       n_heads=2, d_ff=16, dropout=0.1)
+    model = GPT(config)
+    set_dropout(model, 0.0)
+    assert model.embedding_dropout.p == 0.0
+    assert model.blocks[0].attention.dropout == 0.0
+    dropouts = [module.p for module in model.modules() if isinstance(module, torch.nn.Dropout)]
+    assert dropouts and all(rate == 0.0 for rate in dropouts)
 
 
 def test_evaluation_preserves_checkpoint_rope_factor_for_shorter_contexts(tmp_path, tokenizer):

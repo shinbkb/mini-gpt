@@ -11,6 +11,23 @@ import torch
 from src.tokenizer.bpe import ByteLevelBPE
 
 
+# Benchmark and default training haystack. Keep this string unchanged so
+# `experiments.benchmark_context` stays comparable with previous reports.
+DEFAULT_FILLER = (
+    "The meadow was quiet and the little animals wandered through the forest. "
+)
+
+# Training-only haystack: several TinyStories-like sentences, none of which
+# contain the needle phrasing, so attention is not trained on one repeated loop.
+CURRICULUM_FILLERS = (
+    DEFAULT_FILLER,
+    "Once upon a time a small bird sang near the river until the sun went down. ",
+    "The children played in the garden and then they went inside for supper. ",
+    "A friendly dog waited by the wooden gate and wagged its tail happily. ",
+    "The old lantern glowed softly while the wind moved through the tall grass. ",
+)
+
+
 @dataclass(frozen=True)
 class NIAHExample:
     key: str
@@ -44,13 +61,27 @@ def parse_four_digit_answer(text: str) -> str | None:
     return match.group(1) if match else None
 
 
+def make_needle(key: str, answer: str, *, mark: bool = False) -> str:
+    """Build the fact sentence; optional markers are training-only scaffolding."""
+    fact = f"Remember: {key} has secret code {answer}."
+    return f">>> {fact} <<<" if mark else fact
+
+
+def make_query(key: str) -> str:
+    return (f"\nQuestion: What is the secret code for {key}? "
+            "Reply with exactly the four-digit code.\nAnswer:")
+
+
 def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
-                query: str, position: float) -> tuple[torch.Tensor, str]:
+                query: str, position: float,
+                fillers: list[str] | tuple[str, ...] | None = None,
+                filler_offset: int = 0) -> tuple[torch.Tensor, str]:
     """Create an exact-length context with one fact and its query at the end."""
     if total_tokens < 8 or not 0.0 <= position <= 1.0:
         raise ValueError("total_tokens must be >= 8 and position in [0, 1]")
-    filler = "The meadow was quiet and the little animals wandered through the forest. "
-    prefix_ids = tokenizer.encode(filler)
+    filler_texts = list(fillers) if fillers else [DEFAULT_FILLER]
+    if any(not text for text in filler_texts):
+        raise ValueError("fillers must be nonempty strings")
     needle_ids = tokenizer.encode(needle)
     query_ids = tokenizer.encode(query)
     if tokenizer.decode(needle_ids) != needle or tokenizer.decode(query_ids) != query:
@@ -58,7 +89,17 @@ def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
     filler_budget = total_tokens - len(needle_ids) - len(query_ids)
     if filler_budget < 0:
         raise ValueError("needle and final query are too long for requested context")
-    body_ids = (prefix_ids * ((filler_budget + len(prefix_ids) - 1) // len(prefix_ids)))[:filler_budget]
+    body_ids: list[int] = []
+    # Rotate the filler order so training prompts do not all begin with the
+    # same sentence. The default benchmark path still uses its original filler.
+    index = filler_offset % len(filler_texts)
+    while len(body_ids) < filler_budget:
+        piece = tokenizer.encode(filler_texts[index % len(filler_texts)])
+        if not piece:
+            raise ValueError("filler encoded to an empty token sequence")
+        body_ids.extend(piece)
+        index += 1
+    body_ids = body_ids[:filler_budget]
     start = min(int(len(body_ids) * position), len(body_ids))
     ids = body_ids[:start] + needle_ids + body_ids[start:] + query_ids
     if len(ids) != total_tokens:
@@ -71,7 +112,9 @@ def make_prompt(tokenizer: ByteLevelBPE, total_tokens: int, needle: str,
 
 def make_examples(tokenizer: ByteLevelBPE, *, count: int, contexts: list[int],
                   positions: list[float], seed: int, split: str,
-                  max_context: int = 2040) -> list[NIAHExample]:
+                  max_context: int = 2040,
+                  fillers: list[str] | tuple[str, ...] | None = None,
+                  mark_needle: bool = False) -> list[NIAHExample]:
     """Generate deterministic SFT samples with a shared key format.
 
     ``split`` is metadata for the caller only; it is deliberately absent from
@@ -90,10 +133,12 @@ def make_examples(tokenizer: ByteLevelBPE, *, count: int, contexts: list[int],
     for index, key in enumerate(keys):
         answer = f"{rng.randrange(10000):04d}"
         context, position = settings[index % len(settings)]
-        needle = f"Remember: {key} has secret code {answer}."
-        query = (f"\nQuestion: What is the secret code for {key}? "
-                 "Reply with exactly the four-digit code.\nAnswer:")
-        prompt_ids, _ = make_prompt(tokenizer, context, needle, query, position)
+        needle = make_needle(key, answer, mark=mark_needle)
+        query = make_query(key)
+        prompt_ids, _ = make_prompt(tokenizer, context, needle, query, position,
+                                    fillers=fillers,
+                                    filler_offset=(rng.randrange(len(fillers))
+                                                   if fillers else 0))
         target_ids = tokenizer.encode(f" {answer}", add_eos=True)
         if context + len(target_ids) > max_context:
             raise ValueError("context plus target answer exceeds model context")
