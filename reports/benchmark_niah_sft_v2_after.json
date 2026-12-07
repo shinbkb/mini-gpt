@@ -1,0 +1,2058 @@
+{
+  "checkpoint": "runs/niah_sft_v2/best.pt",
+  "method": "linear RoPE position interpolation",
+  "key_format": "KEY-[A-Z0-9]{8}",
+  "answer_match_policy": "generated continuation must contain exactly four digits, then EOS or whitespace only",
+  "checkpoint_configured_context": 2048,
+  "checkpoint_rope_scaling_factor": 2.0,
+  "evaluation_rope_policy": "preserve checkpoint factor for shorter prompts; increase only when context exceeds checkpoint block_size",
+  "zero_shot": false,
+  "warning": "Synthetic NIAH is diagnostic, not evidence of general retrieval ability; report exact training context and sample counts.",
+  "environment": {
+    "device": "cuda",
+    "torch": "2.11.0+cu130",
+    "gpu": "Tesla T4"
+  },
+  "results": [
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 7744",
+          "predicted_answer": "7744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 9776",
+          "predicted_answer": "9776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 9676",
+          "predicted_answer": "9676",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 9444",
+          "predicted_answer": "9444",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 9676",
+          "predicted_answer": "9676",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 7744",
+          "predicted_answer": "7744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 9444",
+          "predicted_answer": "9444",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 128,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 9400",
+          "predicted_answer": "9400",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 7744",
+          "predicted_answer": "7744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 7744",
+          "predicted_answer": "7744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 7777",
+          "predicted_answer": "7777",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 7744",
+          "predicted_answer": "7744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 9444",
+          "predicted_answer": "9444",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 7774",
+          "predicted_answer": "7774",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 8944",
+          "predicted_answer": "8944",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 9376",
+          "predicted_answer": "9376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 9376",
+          "predicted_answer": "9376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 8544",
+          "predicted_answer": "8544",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 9376",
+          "predicted_answer": "9376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 8944",
+          "predicted_answer": "8944",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 9666",
+          "predicted_answer": "9666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 9666",
+          "predicted_answer": "9666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 9376",
+          "predicted_answer": "9376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 4444",
+          "predicted_answer": "4444",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 8544",
+          "predicted_answer": "8544",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 9376",
+          "predicted_answer": "9376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 9644",
+          "predicted_answer": "9644",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 512,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 8666",
+          "predicted_answer": "8666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 7766",
+          "predicted_answer": "7766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 8966",
+          "predicted_answer": "8966",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 8666",
+          "predicted_answer": "8666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 8966",
+          "predicted_answer": "8966",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 7766",
+          "predicted_answer": "7766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 0766",
+          "predicted_answer": "0766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 7766",
+          "predicted_answer": "7766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 8966",
+          "predicted_answer": "8966",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 9666",
+          "predicted_answer": "9666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 8666",
+          "predicted_answer": "8666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 9666",
+          "predicted_answer": "9666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 7776",
+          "predicted_answer": "7776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 8666",
+          "predicted_answer": "8666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 9666",
+          "predicted_answer": "9666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 9666",
+          "predicted_answer": "9666",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 8966",
+          "predicted_answer": "8966",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 8966",
+          "predicted_answer": "8966",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 0376",
+          "predicted_answer": "0376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 1024,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 0000",
+          "predicted_answer": "0000",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 0000",
+          "predicted_answer": "0000",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 0776",
+          "predicted_answer": "0776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 0776",
+          "predicted_answer": "0776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 0000",
+          "predicted_answer": "0000",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 0000",
+          "predicted_answer": "0000",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 0966",
+          "predicted_answer": "0966",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 4774",
+          "predicted_answer": "4774",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 0776",
+          "predicted_answer": "0776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 0000",
+          "predicted_answer": "0000",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3744",
+          "predicted_answer": "3744",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 0774",
+          "predicted_answer": "0774",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.1,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.5,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 3764",
+          "predicted_answer": "3764",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    },
+    {
+      "context_length": 2048,
+      "scaling_factor": 2.0,
+      "needle_position": 0.9,
+      "correct": 0,
+      "total": 20,
+      "accuracy": 0.0,
+      "samples": [
+        {
+          "key": "KEY-LXSIL8SG",
+          "expected": "1237",
+          "generated": " 3776",
+          "predicted_answer": "3776",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8FPJKQ7Q",
+          "expected": "9156",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HV6FEF0W",
+          "expected": "7075",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-81R2MUDY",
+          "expected": "4994",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7MXKJ7Q8",
+          "expected": "2913",
+          "generated": " 0376",
+          "predicted_answer": "0376",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-61UXRSFC",
+          "expected": "0832",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-CDEHYQ4F",
+          "expected": "8751",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-AJJQHWMS",
+          "expected": "6670",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-NZ5STVBF",
+          "expected": "4589",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-H9QF9DEJ",
+          "expected": "2508",
+          "generated": " 0000",
+          "predicted_answer": "0000",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8AKTNW9I",
+          "expected": "0427",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-XXAZG6CC",
+          "expected": "8346",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-HEIMHMWX",
+          "expected": "6265",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-8Y1Z72L8",
+          "expected": "4184",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-FUULM8N6",
+          "expected": "2103",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-UJHQAED1",
+          "expected": "0022",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-6KGYLIBS",
+          "expected": "7941",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-G4ARUUU1",
+          "expected": "5860",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-ZBWZLZTS",
+          "expected": "3779",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        },
+        {
+          "key": "KEY-7QBVAE4H",
+          "expected": "1698",
+          "generated": " 3766",
+          "predicted_answer": "3766",
+          "correct": false,
+          "prompt_ends_with_query": true
+        }
+      ]
+    }
+  ]
+}
