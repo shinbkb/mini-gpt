@@ -1,0 +1,202 @@
+% Compile from this directory with XeLaTeX and shell escape for SVG conversion.
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{newtxtext,newtxmath}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{svg}
+\usepackage{url}
+\usepackage{balance}
+\usepackage{array}
+\pagestyle{plain}
+
+\title{MiniGPT-Sys: Building and Evaluating a Decoder-Only Transformer with KV Caching, Mixture-of-Experts, and Long-Context Retrieval}
+\author{\IEEEauthorblockN{Khac Binh}\IEEEauthorblockA{Student Research Project}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+This paper presents MiniGPT-Sys, a compact, inspectable decoder-only language-modeling system implemented from scratch in PyTorch. The project covers byte-level BPE tokenization, Dense and Top-2 Mixture-of-Experts (MoE) models, a per-layer key-value (KV) cache, RoPE context extension, synthetic needle-in-a-haystack (NIAH) retrieval fine-tuning, and weight-only INT8 post-training quantization. Under a matched budget of 81.92 million training-token presentations, the 70.02-million-parameter Dense model reaches validation perplexity (PPL) 3.083 and generation throughput of 65.0 tokens/s; the 119.20-million-parameter MoE model, with approximately 72.01 million estimated active parameters, reaches PPL 3.127 and 33.9 tokens/s. Across contexts from 128 to 2,048 tokens, the cache/no-cache throughput ratio ranges from 0.972 to 1.022, while peak allocated memory increases by 3.4--120.0 MiB. RoPE extension without task-specific supervision obtains 0/240 NIAH exact matches; curriculum fine-tuning obtains 239/240 on held-out keys, including 59/60 at 2,040 tokens. Weight-only INT8 reduces model-state payload by 3.98 times with a 0.00618\% relative PPL increase. Since evaluation dequantizes weights to FP32, it does not demonstrate native INT8 acceleration. These findings characterize a small prototype and synthetic tasks; they do not establish general reasoning, safety, or language ability.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Decoder-only Transformer, byte-level BPE, KV cache, mixture of experts, long-context retrieval, NIAH, INT8 PTQ
+\end{IEEEkeywords}
+
+\section{Introduction}
+Autoregressive language models predict the next token conditioned on the preceding sequence. Decoder-only Transformers make training over those sequences parallel, but generation remains sequential token by token \cite{vaswani2017attention,brown2020language}. System performance depends on more than parameter count: tokenization determines sequence length; attention may recompute historical state; sparse experts increase stored capacity while adding routing work; and a larger positional window does not guarantee that a model can retrieve information from that window.
+
+MiniGPT-Sys implements these components in a codebase where model blocks, data handling, training, inference, and benchmarks are directly inspectable. This study asks four questions: (1) how do Dense and MoE models compare when trained with the same data and token budget; (2) what latency, throughput, and memory tradeoffs appear with and without a KV cache at increasing prompt lengths; (3) does RoPE context extension alone produce retrieval ability, or is task-specific supervision needed; and (4) how much model-state storage can weight-only INT8 PTQ remove while preserving validation PPL?
+
+The contributions are an end-to-end byte-level BPE and decoder-only model implementation; a controlled Dense/MoE comparison that separates total from estimated active parameters; paired KV-cache profiling at four context lengths; and a separation of positional extension from synthetic retrieval fine-tuning. The experiments are intended to make implementation tradeoffs measurable at small scale, not to compete with larger pretrained systems.
+
+\section{Related Work}
+The Transformer replaces recurrence with self-attention and position-wise feed-forward computation \cite{vaswani2017attention}. Autoregressive language modeling scales this decoder formulation to large text corpora \cite{brown2020language}. Byte-pair encoding constructs subword vocabularies by iteratively merging frequent adjacent units \cite{sennrich2016subword}; this project begins with UTF-8 bytes to represent arbitrary text without an unknown-token path.
+
+Rotary position embeddings encode position through rotations applied to query and key representations \cite{su2021roformer}. Position interpolation can extend the window available to an existing checkpoint, but it does not directly teach the model to retrieve relevant content. Sparse mixture-of-experts models route each token to a subset of feed-forward experts. Prior work demonstrates how sparsity can increase stored capacity while introducing load-balancing and systems costs \cite{shazeer2017moe,fedus2022switch}. KV caching stores keys and values for processed tokens to avoid recomputing them during later decode steps \cite{pope2023inference}. Long-context studies further show that information location within the context can affect whether a model uses it \cite{liu2024lost}. These works motivate the evaluation design; their results are not attributed to this project.
+
+\section{Methodology}
+\subsection{Tokenizer and Data Pipeline}
+The custom \texttt{ByteLevelBPE} starts from all 256 byte values and reserves three special IDs for padding, beginning of sequence, and end of sequence. A reversible Unicode pre-tokenizer separates whitespace, word, and punctuation runs. Training counts adjacent token pairs, repeatedly merges the most frequent pair, and resolves ties deterministically by token IDs. The target vocabulary is 8,000 tokens. A versioned JSON artifact stores the byte sequences, merge rules, and special-token mapping so the tokenizer can be saved and restored.
+
+The project uses TinyStories. The tokenizer is trained on the training split only; validation text is encoded separately. The recorded dataset revision and sampling policy select the first 20,000 training stories and first 1,000 validation stories without shuffling. Causal language-model examples use adjacent windows: the input is a token sequence and the target is the same sequence shifted by one token. EOS markers separate stories. Separate paths for train and validation data avoid using validation examples to fit BPE merges or model parameters.
+
+\subsection{Decoder-Only Transformer}
+The main model has 12 pre-normalized decoder blocks, hidden dimension 640, 10 attention heads of dimension 64, a 2,944-wide Dense GELU feed-forward network, an 8,000-token vocabulary, and a base context of 1,024 tokens. Each block applies RMSNorm, causal multi-head self-attention, a residual connection, a second RMSNorm, a feed-forward sublayer, and another residual connection. RoPE is applied to queries and keys. Attention uses PyTorch scaled-dot-product attention with a causal mask. Token embeddings are tied to the language-model output head to avoid storing a duplicate matrix.
+
+Training minimizes shifted next-token cross-entropy. The trainer implements AdamW, warm-up and learning-rate decay, gradient clipping, mixed precision, periodic validation, and resumable checkpoints. The primary Dense configuration specifies learning rate $3\times10^{-4}$, weight decay 0.1, batch size 4, gradient accumulation 2, 10,000 optimization steps, and FP16 on GPU. These values describe the configured run; derived token presentations are not a measurement of compute efficiency.
+
+Generation separates prompt prefill from autoregressive decoding. The model samples the first token from the logits at the prompt's final position; each generated token is then appended and becomes the input to the next step. With caching, only the new token is passed through the blocks during decode; without caching, the current context window is recomputed. Generation supports temperature, top-k filtering, EOS stopping, and a maximum token count. Benchmarks use seeded generators to control sampling variability.
+
+\subsection{Top-2 Mixture-of-Experts}
+The MoE replaces each Dense feed-forward sublayer with a linear router and four expert networks. For token representation $x_t$, the router produces probabilities $p_{t,e}$, selects the two experts with highest probability, and renormalizes their weights. The output is $\sum_{e\in\mathrm{Top2}(t)}\tilde p_{t,e}E_e(x_t)$. A load-balancing term with coefficient 0.01 follows $\lambda E\sum_i f_iP_i$, where $f_i$ is the fraction of selected routes assigned to expert $i$ and $P_i$ is the mean router probability. Each expert feed-forward layer has hidden width 1,536. The activated-parameter count is an architectural estimate for top-2 routing, not a measurement of executed FLOPs.
+
+\subsection{KV Cache and Decoding}
+The cache holds one key/value pair per attention layer with shape $(B,H,T,d_h)$, where $B$ is batch size, $H$ the head count, $T$ the cached sequence length, and $d_h$ the head dimension. During prefill, the prompt is processed and its state is added to the cache. At each subsequent decode step, the model computes the new token's query, key, and value, appends key/value state, and attends over the accumulated history. The uncached path recomputes the current window at each step. The cache checks sequence-length consistency across layers and validates batch, head, dtype, and device compatibility. Appending currently concatenates tensors, which can introduce memory-allocation and copy overhead.
+
+The theoretical K/V payload is approximately $2LBHTd_hb$, for $L$ layers and $b$ bytes per element. Measured peak allocated memory also includes workspaces and temporary tensors, and therefore is not identical to persistent cache payload. The benchmark reports first-token latency, defined as prompt prefill plus the first prediction, separately from next-token latency, the average decode-loop time for subsequent tokens.
+
+\subsection{RoPE Extension, NIAH, and Quantization}
+The long-context configuration continues Dense training from a 1,024-token base window to 2,048 tokens using linear RoPE interpolation with factor 2. It initializes model weights from the Dense checkpoint and starts a new optimizer state. The NIAH task places a key and four-digit code in a synthetic haystack and appends a query at the end of the prompt. Greedy generation is scored as correct only when the continuation is exactly the target four-digit answer, followed by EOS or whitespace. Benchmark keys are held apart from the training/validation key sets. Retrieval fine-tuning uses a curriculum of short, medium, and long contexts; the final tier is evaluated at 2,040 tokens.
+
+Post-training quantization uses symmetric per-output-row INT8 for matrix weights. For row $i$, the scale is $s_i=\max_j|w_{ij}|/127$ and the quantized value is $q_{ij}=\mathrm{clip}(\mathrm{round}(w_{ij}/s_i),-127,127)$. Vectors remain FP32 and activations are not quantized. The quality evaluation dequantizes the quantized weights to FP32 before the forward pass; it measures quantization error and payload size, not integer-kernel performance.
+
+\section{Experimental Setup}
+\subsection{Data and Hardware}
+Dense and MoE use the same tokenizer, train/validation split, and base context. Their training configurations specify 10,000 steps, micro-batch size 4, gradient accumulation 2, and sequence length 1,024 for each model. Checkpoint comparison uses FP16 on a Tesla T4 at context 1,024, batch size 8, 40 validation batches, and three generation repeats. The recorded environment is Python 3.13.16, PyTorch 2.11.0+cu130, and CUDA build 13.0.
+
+The KV-cache benchmark uses the same Dense checkpoint and paired cache/no-cache runs at contexts 128, 512, 1,024, and 2,048. It generates 64 tokens, performs two warm-ups, and records the median of five repeats in FP16 on a Tesla T4. For prompts beyond the checkpoint's base window, the benchmark records the RoPE interpolation factor. The INT8 evaluation uses batch size 1, context 1,024, 20 validation batches per repeat, and three repeats. NIAH compares 240 task-unsupervised examples with 240 curriculum-fine-tuned examples across four context lengths, three needle positions, and 20 examples per cell.
+
+\subsection{Metrics and Reproducibility}
+Validation perplexity is $\exp(\ell)$, where $\ell$ is mean next-token cross-entropy. Generation throughput is generated tokens divided by decode time. The cache ratio is $R=\mathrm{TPS}_{cache}/\mathrm{TPS}_{no-cache}$. NIAH is evaluated by exact match, and relative INT8 PPL change is measured against the FP32 reference. Experiment artifacts record hardware, precision, seed, repeats, and evaluation settings. Large training runs were not repeated across multiple seeds, so small differences should not be treated as statistically significant.
+
+The Dense/MoE comparison holds vocabulary, attention backbone, context, optimizer, precision, data, and training-token budget fixed. Training uses seed 42; inference benchmarks use separate seeds for validation-window selection. Validation throughput counts processed tokens per measurement time, while generation throughput uses a 64-token prompt and 32 generated tokens. Training peak VRAM and inference peak VRAM are separate quantities and are interpreted only within their corresponding protocols.
+
+\section{Results}
+\subsection{Tokenizer Throughput}
+The tokenizer artifact records 3.91 seconds to learn an 8,000-token vocabulary. Encoding the 20,000-story training subset processes 7,731,976 tokens at 168,980 tokens/s. The 1,000-story validation subset contains 339,797 tokens and encodes at 152,069 tokens/s. Validation encoding is separated from merge learning, but selecting records in source order may bias the sample distribution. Throughput is also specific to the environment recorded with the artifact.
+
+\subsection{Dense versus MoE}
+Table~\ref{tab:moe} summarizes checkpoint evaluation under the matched training-token budget. Dense obtains lower validation PPL and nearly twice the generation throughput. MoE stores substantially more parameters and has an estimated active count close to Dense, but that extra capacity does not improve PPL or throughput in this measured configuration. Peak inference memory is nearly equal at the selected batch and context; that comparison does not describe training-time memory.
+
+\begin{table*}[t]
+\caption{Dense and MoE-4 Top-2 checkpoint results on Tesla T4, FP16, context length 1,024.}
+\label{tab:moe}\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+Model & Total params. & Active params. & Val. PPL & Val. tok/s & Gen. tok/s & Peak VRAM\\\midrule
+Dense & 70.02M & 70.02M & 3.083 & 77,860 & 65.0 & 1.34 GiB\\
+MoE-4 Top-2 & 119.20M & 72.01M & 3.127 & 60,164 & 33.9 & 1.34 GiB\\\bottomrule
+\end{tabular}
+\end{table*}
+
+At 81.92 million training-token presentations per model, Dense training takes 79.7 minutes at 17,134 tokens/s and uses 3.16 GiB peak training VRAM. MoE takes 95.7 minutes at 14,269 tokens/s and uses 4.46 GiB. Best-checkpoint validation PPL in Table~\ref{tab:moe} is distinct from final-step validation PPL. Dispatch overhead is a plausible contributor at this model size, but one small configuration and one training seed are insufficient for a general claim about MoE.
+
+\begin{table}[t]
+\caption{Training cost at step 10,000.}
+\label{tab:training}\centering\scriptsize
+\begin{tabular}{lrrrr}\toprule
+Model & Time & Tok/s & Peak VRAM & Final PPL\\\midrule
+Dense & 79.7 min & 17,134 & 3.16 GiB & 3.350\\
+MoE-4 Top-2 & 95.7 min & 14,269 & 4.46 GiB & 3.642\\\bottomrule
+\end{tabular}
+\end{table}
+
+The repository's routing-distribution chart is included in Fig.~\ref{fig:moe-routing}. Routing statistics are diagnostic of the recorded evaluation pass, rather than a complete count over every training-token presentation.
+\begin{figure}[t]
+\centering
+\includesvg[width=0.96\columnwidth]{figures/benchmark_moe}
+\caption{Expert routing distribution from the saved MoE benchmark artifact.}
+\label{fig:moe-routing}
+\end{figure}
+
+\subsection{KV-Cache Profile}
+Table~\ref{tab:kv} reports paired cache/no-cache measurements. The cache does not produce a consistent speedup at short contexts; at 2,048 tokens, throughput is approximately 2.2\% higher. Peak allocated memory increases with prompt length, reaching about 120 MiB more in the longest-context pair. First-token latency is similar because it includes prefill, and next-token latency is also close in the current decode path.
+\begin{table*}[t]
+\caption{KV-cache profile on Tesla T4, FP16, 64 generated tokens. Latencies show cache/no cache.}
+\label{tab:kv}\centering\scriptsize
+\begin{tabular}{rrrrrrr}\toprule
+Context & Cache tok/s & No-cache tok/s & $R$ & First ms & Next ms & $\Delta$ VRAM MiB\\\midrule
+128 & 59.17 & 60.85 & 0.972 & 17.11 / 16.23 & 16.90 / 16.43 & 3.4\\
+512 & 59.65 & 60.73 & 0.982 & 17.09 / 16.25 & 16.77 / 16.47 & 20.7\\
+1,024 & 61.14 & 61.03 & 1.002 & 16.63 / 16.97 & 16.36 / 16.39 & 61.0\\
+2,048 & 29.78 & 29.13 & 1.022 & 33.95 / 34.63 & 33.58 / 34.33 & 120.0\\\bottomrule
+\end{tabular}
+\end{table*}
+The measured effect is specific to single-request generation of 64 tokens with dynamically concatenated cache tensors. In this implementation, allocation and copy overhead may approach the computation saved by reusing K/V state. Preallocated caches, longer generations, batched serving, and optimized kernels are not compared in this experiment.
+
+\begin{figure}[t]
+\centering
+\includesvg[width=0.98\columnwidth]{figures/benchmark_kv}
+\caption{Decode throughput with and without KV caching across context lengths.}
+\label{fig:kv-throughput}
+\end{figure}
+
+\subsection{Long-Context Retrieval}
+The checkpoint continued with RoPE, but without NIAH task-specific fine-tuning, obtains 0/240 exact matches on the corrected benchmark. Curriculum fine-tuning obtains 239/240 (99.58\%). By context, the fine-tuned model scores 60/60 at 128, 512, and 1,024 tokens, and 59/60 at 2,040. The held-out set shows no position-related drop in most cells, with one error for a needle at 10\% of the longest context.
+\begin{table}[t]
+\caption{NIAH exact match before/after curriculum; each cell has 20 cases.}
+\label{tab:niah}\centering\scriptsize
+\begin{tabular}{lrrrr}\toprule Context & 10\% & 50\% & 90\% & Fine-tuned total\\\midrule
+128 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 60/60\\
+512 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 60/60\\
+1,024 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 60/60\\
+2,040 & 0/20 $\to$ 19/20 & 0/20 $\to$ 20/20 & 0/20 $\to$ 20/20 & 59/60\\\bottomrule
+\end{tabular}
+\end{table}
+
+The saved NIAH comparison chart is shown in Fig.~\ref{fig:niah-curve}. Error analysis of five task-unsupervised outputs across lengths and positions reveals one repeated failure mode: instead of producing a four-digit code, the model continues TinyStories-style text. The recorded outputs include ``We found the treasure map! We are'' at context 128/position 10\%; ``We found the treasure map ever since'' at 512/10\%; ``We found the treasure map ever we'' at 512/50\%; ``We found the treasure map in the'' at 1,024/10\%; and ``We found the treasure map! We need'' at 1,024/90\%. These are five observed cases of one schema/task-following failure, not five independent error causes. The only fine-tuned-model error is for key \texttt{KEY-ZBWZLZTS}: the expected answer is \texttt{3779}, while generation returns \texttt{3799} at context 2,040 and position 10\%. The answer format is correct, but one digit is copied incorrectly. These examples describe outputs and do not establish an internal mechanism or natural-document retrieval ability.
+
+\begin{figure*}[t]
+\centering
+\includesvg[width=0.88\textwidth]{figures/benchmark_niah_v3_tables}
+\caption{NIAH exact-match accuracy before and after curriculum fine-tuning by context and needle position.}
+\label{fig:niah-curve}
+\end{figure*}
+
+\subsection{Weight-Only INT8 PTQ}
+The FP32 reference has validation PPL 3.19587; the INT8 payload after dequantization has PPL 3.19607, a relative increase of 0.00618\%. Model-state payload falls from 300.55 MB to 75.54 MB, a 3.98-fold reduction. Measured throughput is 18,885 tokens/s for FP32 and 18,596 tokens/s for the dequantized model, but both forward passes use FP32 weights. These rates are not evidence of native integer-kernel speed. The model-state payload is also not directly comparable with a training checkpoint that includes optimizer state.
+\begin{table}[t]
+\caption{Quality and storage for weight-only INT8.}
+\label{tab:int8}\centering\scriptsize
+\begin{tabular}{lr}\toprule
+Metric & FP32 / INT8\\\midrule
+Validation PPL & 3.19587 / 3.19607\\
+Model-state payload & 300.55 / 75.54 MB\\
+Relative PPL increase & 0.00618\%\\
+Payload reduction & 3.98$\times$\\\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Discussion}
+The experiments distinguish four quantities that are often conflated: total stored parameters, active parameters per token, positional context length, and task-specific use of information within that context. MoE increases stored capacity but has no measured advantage in this small configuration. RoPE interpolation extends positional representation but does not replace retrieval supervision. Curriculum fine-tuning produces a strong result on a known synthetic format; that near-perfect accuracy can reflect learning the answer schema and narrow data distribution rather than general retrieval.
+
+KV caching is implemented as per-layer state reuse, yet the measured throughput change is small. Repeated concatenation can copy existing K/V tensors, so a preallocated cache or cache-aware kernel is a direct optimization target. PTQ provides a favorable storage/quality tradeoff under this evaluation, while native integer inference remains unmeasured.
+
+Each value should be interpreted as an observation under its stated protocol, not as an invariant property of the architecture. Dense and MoE are matched by token presentations, not FLOPs; different expert widths, batch sizes, or kernels may alter their ranking. The cache experiment uses one request and does not model concurrency. NIAH fine-tuning changes task supervision as well as the model's exposure to the answer format, so the comparison shows task learning after fine-tuning rather than isolating the effect of RoPE. INT8 evaluation uses dequantized weights and intentionally does not measure an integer kernel. These distinctions limit extrapolation from this prototype to other workloads or models.
+
+\section{Ethics and Limitations}
+The project uses TinyStories for small-model research and synthetic NIAH examples; it does not collect personal data, recruit human participants, or make decisions about people. NIAH uses generated keys and codes with a constrained output format and contains no user evaluation. The paper does not assess toxicity, bias, privacy, prompt injection, or refusal behavior; it therefore makes no claim that the model is safe for deployment.
+
+Limitations include one primary GPU family, limited training repeats, no multi-seed confidence intervals, a small model scale, PPL measured on an internal TinyStories validation split, and a synthetic single-needle retrieval task. The MoE comparison matches token presentations rather than FLOPs. The cache benchmark measures one request and 64 generated tokens. INT8 is not evaluated with an integer kernel, and tokenizer throughput is measured on a prefix-selected sample. These constraints narrow the conclusions and must be addressed before generalizing to natural-document retrieval, concurrent serving, or sensitive applications.
+
+\section{Conclusion}
+MiniGPT-Sys provides an inspectable decoder-only pipeline from byte-level BPE to autoregressive generation, with system experiments for KV caching, MoE, long-context retrieval, and INT8 PTQ. In the measured configuration, Dense outperforms MoE in validation PPL and generation throughput. KV caching changes throughput only slightly while using additional memory. RoPE extension alone does not solve the synthetic retrieval task, whereas curriculum fine-tuning reaches 239/240 held-out exact matches. Weight-only INT8 reduces payload by nearly four times with negligible PPL change after dequantization, but does not establish native INT8 acceleration. These findings support conclusions about the tested prototype and protocols, not general model capability. Future work should include multiple training seeds, out-of-distribution benchmarks, cache optimization, and native low-precision kernels.
+
+\clearpage
+\balance
+\begin{thebibliography}{00}
+\bibitem{vaswani2017attention} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+\bibitem{brown2020language} T. B. Brown \emph{et al.}, ``Language models are few-shot learners,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, pp. 1877--1901, 2020.
+\bibitem{sennrich2016subword} R. Sennrich, B. Haddow, and A. Birch, ``Neural machine translation of rare words with subword units,'' in \emph{Proc. 54th Annual Meeting of the Association for Computational Linguistics}, 2016, pp. 1715--1725.
+\bibitem{su2021roformer} J. Su \emph{et al.}, ``RoFormer: Enhanced transformer with rotary position embedding,'' arXiv:2104.09864, 2021.
+\bibitem{eldan2024tinystories} R. Eldan and Y. Li, ``TinyStories: How small can language models be and still speak coherent English?'' in \emph{Proc. International Conference on Learning Representations}, 2024.
+\bibitem{shazeer2017moe} N. Shazeer \emph{et al.}, ``Outrageously large neural networks: The sparsely-gated mixture-of-experts layer,'' in \emph{Proc. International Conference on Learning Representations}, 2017.
+\bibitem{fedus2022switch} W. Fedus, B. Zoph, and N. Shazeer, ``Switch transformers: Scaling to trillion parameter models with simple and efficient sparsity,'' \emph{J. Mach. Learn. Res.}, vol. 23, no. 120, pp. 1--39, 2022.
+\bibitem{pope2023inference} R. Pope \emph{et al.}, ``Efficiently scaling transformer inference,'' arXiv:2211.05102, 2023.
+\bibitem{liu2024lost} N. F. Liu \emph{et al.}, ``Lost in the middle: How language models use long contexts,'' \emph{Trans. Assoc. Comput. Linguistics}, vol. 12, pp. 157--173, 2024.
+\end{thebibliography}
+\end{document}

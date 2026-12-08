@@ -1,0 +1,277 @@
+<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MiniGPT-Sys — Mint Glass</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'mint': '#34D399',
+            'mint-bright': '#6EE7B7',
+            'mint-deep': '#059669',
+            'dark-primary': '#34D399',
+            'dark-on-primary': '#052E22',
+            'dark-primary-container': '#10B981',
+            'dark-on-primary-container': '#031F16',
+            'dark-surface': '#070D0B',
+            'dark-surface-container-low': '#0D1714',
+            'dark-surface-container': '#13211D',
+            'dark-surface-container-high': '#1A2C27',
+            'dark-on-surface': '#F0FDF9',
+            'dark-on-surface-variant': '#A7C4BA',
+            'dark-outline': '#4B6B60',
+            'dark-outline-variant': '#253D35',
+            'success': '#4ADE80',
+            'warning': '#FBBF24',
+          },
+          borderRadius: {
+            'sm': '8px',
+            'DEFAULT': '12px',
+            'md': '16px',
+            'lg': '20px',
+            'xl': '24px',
+            'full': '9999px',
+          },
+          spacing: {
+            'gutter-xs': '4px',
+            'gutter-sm': '8px',
+            'gutter-md': '16px',
+            'gutter-lg': '24px',
+            'gutter-xl': '32px',
+          },
+          fontFamily: {
+            'headline': ['"Inter"', 'sans-serif'],
+            'body': ['"Inter"', 'sans-serif'],
+            'label': ['"Inter"', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'monospace'],
+          },
+          fontSize: {
+            'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.3px', fontWeight: '600' }],
+            'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+            'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+            'title-md': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+            'body-lg': ['16px', { lineHeight: '25px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+            'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+            'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+            'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+            'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+          },
+        },
+      },
+    };
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .obsidian-mint-bg {
+      background-color: #070D0B;
+      background-image:
+        radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.28) 0px, transparent 34%),
+        radial-gradient(circle at 86% 12%, rgba(52, 211, 153, 0.36) 0px, transparent 28%),
+        radial-gradient(circle at 75% 82%, rgba(20, 184, 166, 0.24) 0px, transparent 38%),
+        radial-gradient(circle at 22% 86%, rgba(52, 211, 153, 0.18) 0px, transparent 32%);
+    }
+    .glass-sidebar {
+      background: linear-gradient(165deg, rgba(19, 34, 29, 0.72) 0%, rgba(10, 19, 16, 0.82) 100%);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: 0 20px 50px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+    .glass-surface {
+      background: linear-gradient(155deg, rgba(22, 38, 33, 0.66) 0%, rgba(13, 23, 20, 0.76) 100%);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 14px 36px -14px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+    }
+    .glass-mint-highlight {
+      background: linear-gradient(135deg, rgba(13, 52, 40, 0.86) 0%, rgba(10, 36, 28, 0.88) 100%);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(52, 211, 153, 0.42);
+      box-shadow: 0 12px 30px -12px rgba(16, 185, 129, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    }
+    .glass-pill {
+      background: rgba(10, 19, 16, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .view-panel { animation: panel-enter 280ms cubic-bezier(.2,.75,.25,1) both; }
+    @keyframes panel-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .chart-card { animation: panel-enter 420ms cubic-bezier(.2,.75,.25,1) both; }
+    .chart-bar { transition: width 850ms cubic-bezier(.2,.75,.25,1); }
+    .metric-card { transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease; }
+    .metric-card:hover { transform: translateY(-3px); border-color: rgba(52,211,153,.45); box-shadow: 0 18px 42px -18px rgba(16,185,129,.35); }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
+    .mint-orb-glow {
+      background: radial-gradient(circle at 35% 35%, #6EE7B7 0%, #10B981 45%, #064E3B 100%);
+      filter: blur(1px);
+      opacity: 0.72;
+    }
+  </style>
+</head><body class="obsidian-mint-bg text-dark-on-surface font-body antialiased relative overflow-x-hidden">
+  <div aria-hidden="true" class="pointer-events-none fixed inset-0 overflow-hidden z-0">
+    <div class="mint-orb-glow w-56 h-56 rounded-full absolute -top-12 right-16"></div>
+    <div class="mint-orb-glow w-72 h-72 rounded-full absolute bottom-12 -right-20 opacity-40"></div>
+    <div class="mint-orb-glow w-44 h-44 rounded-full absolute top-1/3 left-44 opacity-35"></div>
+  </div>
+  <div class="relative z-10 min-h-screen p-gutter-md flex gap-gutter-lg text-dark-on-surface">
+    <aside id="left-sidebar" aria-label="Điều hướng và lịch sử" class="w-64 shrink-0 min-h-screen glass-sidebar rounded-xl flex flex-col justify-between p-gutter-md gap-gutter-md">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm px-gutter-xs">
+          <div class="flex items-center gap-gutter-sm">
+            <div class="w-9 h-9 rounded-md bg-dark-primary text-dark-on-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">deployed_code</span></div>
+            <div class="flex flex-col"><span class="font-headline text-title-md">MiniGPT-Sys</span><span class="font-mono text-mono-sm text-dark-on-surface-variant">Mint Glass · Local Lab</span></div>
+          </div><span class="w-2.5 h-2.5 rounded-full bg-success shrink-0" title="Local inference" aria-label="Local inference"></span>
+        </div>
+        <button id="new-experiment-btn" type="button" class="w-full inline-flex items-center justify-between px-gutter-md py-2.5 rounded-full bg-dark-primary text-dark-on-primary hover:bg-mint-bright transition-colors">
+          <span class="inline-flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-title-md">add</span><span class="font-label text-label-lg">Thử nghiệm mới</span></span><span class="font-mono text-mono-sm opacity-80">⌘N</span>
+        </button>
+        <label class="flex flex-col gap-gutter-xs"><span class="sr-only">Tìm lịch sử thử nghiệm</span><div class="relative flex items-center"><span class="material-symbols-outlined text-title-md text-dark-on-surface-variant absolute left-3 pointer-events-none">search</span><input id="history-search" type="search" placeholder="Tìm phiên thử..." class="w-full pl-10 pr-3 py-2 rounded-full bg-dark-surface-container-low/80 text-dark-on-surface text-body-sm border border-dark-outline-variant"></div></label>
+        <nav aria-label="Điều hướng" class="flex flex-col gap-gutter-xs pt-gutter-xs">
+          <span class="font-label text-label-sm text-dark-on-surface-variant px-gutter-sm pb-gutter-xs uppercase tracking-wider">Phiên thử nghiệm</span>
+          <button type="button" data-view="chat" class="nav-tool w-full text-left px-3.5 py-2 rounded-full hover:bg-dark-surface-container text-dark-on-surface-variant flex items-center gap-gutter-sm"><span class="material-symbols-outlined">chat</span><span class="font-label text-label-md">Sinh văn bản</span></button>
+          <div id="session-list" class="flex flex-col gap-1"></div>
+          <span class="font-label text-label-sm text-dark-on-surface-variant px-gutter-sm pt-gutter-md pb-gutter-xs uppercase tracking-wider">Công cụ Lab</span>
+          <button type="button" data-view="niah" class="nav-tool w-full text-left px-3.5 py-2 rounded-full hover:bg-dark-surface-container text-dark-on-surface-variant flex items-center gap-gutter-sm"><span class="material-symbols-outlined">manage_search</span><span class="font-label text-label-md">Needle in a Haystack</span></button>
+          <button type="button" data-view="benchmarks" class="nav-tool w-full text-left px-3.5 py-2 rounded-full hover:bg-dark-surface-container text-dark-on-surface-variant flex items-center gap-gutter-sm"><span class="material-symbols-outlined">query_stats</span><span class="font-label text-label-md">Benchmark & kết quả</span></button>
+        </nav>
+      </div>
+      <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-dark-outline-variant">
+        <div class="p-2.5 rounded-full glass-pill flex items-center justify-between gap-gutter-sm"><div class="flex items-center gap-gutter-sm"><div class="w-8 h-8 rounded-full bg-dark-primary text-dark-on-primary flex items-center justify-center font-label text-label-md">MG</div><div class="flex flex-col"><span class="font-label text-label-md">MiniGPT-Sys</span><span class="font-label text-label-sm text-dark-on-surface-variant">PyTorch · Byte-Level BPE</span></div></div><button id="profile-settings-btn" type="button" aria-label="Mở thông số mô hình" title="Thông số mô hình" class="w-9 h-9 rounded-full inline-flex items-center justify-center text-dark-on-surface-variant hover:text-dark-primary hover:bg-dark-surface-container transition-colors"><span class="material-symbols-outlined text-title-md">settings</span></button></div>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 min-h-screen flex flex-col px-gutter-md">
+      <header class="h-14 shrink-0 flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm min-w-0"><button id="toggle-left-btn" type="button" aria-label="Ẩn hoặc hiện thanh lịch sử" class="inline-flex items-center justify-center w-9 h-9 rounded-full glass-pill text-dark-on-surface-variant shrink-0"><span class="material-symbols-outlined">dock_to_right</span></button><div class="flex items-center gap-gutter-xs min-w-0"><span class="hidden md:inline font-label text-label-md text-dark-on-surface-variant">MiniGPT-Sys</span><span class="hidden md:inline text-dark-on-surface-variant">/</span><h1 id="active-session-title" class="font-headline text-title-md truncate">Prompt Lab</h1></div></div>
+        <div class="flex items-center gap-gutter-sm shrink-0"><button id="backend-status" type="button" title="Bấm để kiểm tra kết nối backend" class="hidden lg:inline-flex items-center gap-gutter-sm px-3.5 py-1.5 rounded-full glass-pill text-dark-on-surface-variant hover:text-dark-primary transition-colors"><span class="material-symbols-outlined text-label-lg">computer</span><span id="backend-status-label" class="font-label text-label-md">Local inference</span><span id="backend-status-dot" class="w-2 h-2 rounded-full bg-warning"></span></button><button id="toggle-params-btn" type="button" aria-expanded="false" class="inline-flex items-center justify-center gap-gutter-xs px-3.5 h-9 rounded-full glass-pill text-dark-on-surface"><span class="material-symbols-outlined text-title-md text-dark-primary">tune</span><span id="params-summary-label" class="font-label text-label-md">Thông số · 0.80</span></button><button id="niah-top-btn" type="button" class="inline-flex items-center justify-center gap-gutter-xs px-4 h-9 rounded-full bg-dark-primary text-dark-on-primary hover:bg-mint-bright"><span class="material-symbols-outlined text-label-lg">manage_search</span><span class="font-label text-label-md">Thử NIAH</span></button></div>
+      </header>
+
+      <section id="params-drawer" aria-label="Bảng thông số mô hình" class="hidden max-w-5xl w-full mx-auto mt-gutter-sm glass-surface rounded-md p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
+        <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">Checkpoint / biến thể</span><select id="model-select" class="w-full px-3 py-1.5 rounded bg-dark-surface-container-low text-dark-on-surface text-body-sm border border-dark-outline-variant"></select></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">Compute precision</span><select id="precision-select" class="w-full px-3 py-1.5 rounded bg-dark-surface-container-low text-dark-on-surface text-body-sm border border-dark-outline-variant"><option>Auto</option><option>FP16</option><option>FP32</option></select></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="flex justify-between font-label text-label-md">Temperature <span id="temp-val" class="font-mono text-mono-sm text-dark-primary">0.80</span></span><input id="temp-slider" type="range" min="0.05" max="1.5" value="0.8" step="0.05" class="w-full accent-dark-primary"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="flex justify-between font-label text-label-md">Top-k <span id="topk-val" class="font-mono text-mono-sm text-dark-primary">40</span></span><input id="topk-slider" type="range" min="0" max="200" value="40" step="1" class="w-full accent-dark-primary"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">Token mới tối đa</span><input id="maxtok-input" type="number" value="128" step="1" min="1" max="256" class="w-full px-3 py-1.5 rounded bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm border border-dark-outline-variant"></label>
+        <label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">Seed</span><input id="seed-input" type="number" value="42" min="0" class="w-full px-3 py-1.5 rounded bg-dark-surface-container-low text-dark-on-surface font-mono text-mono-sm border border-dark-outline-variant"></label>
+        <div class="flex items-center text-body-sm text-dark-on-surface-variant">Mỗi lần chỉ nạp một checkpoint.</div>
+      </section>
+
+      <main id="chat-stream" class="flex-1 overflow-y-auto py-gutter-lg">
+        <div id="chat-view" class="view-panel">
+          <div class="max-w-5xl mx-auto flex flex-col gap-gutter-lg">
+            <section aria-label="Chỉ số phiên thử nghiệm" class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <div class="glass-surface p-gutter-md rounded-md flex items-center justify-between"><div class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-dark-on-surface-variant">Độ trễ gần nhất</span><span id="avg-latency" class="font-headline text-headline-md tabular-nums">—</span></div><span class="w-9 h-9 rounded-full glass-pill inline-flex items-center justify-center text-dark-primary"><span class="material-symbols-outlined">speed</span></span></div>
+              <div class="glass-mint-highlight p-gutter-md rounded-md flex items-center justify-between"><div class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-mint-bright">Token đã sinh</span><span id="total-tokens" class="font-headline text-headline-md tabular-nums">0</span></div><span class="w-9 h-9 rounded-full bg-dark-primary text-dark-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined">token</span></span></div>
+              <div class="glass-surface p-gutter-md rounded-md flex items-center justify-between"><div class="flex flex-col gap-0.5"><span class="font-label text-label-sm text-dark-on-surface-variant">NIAH M9 held-out</span><span id="niah-score" class="font-headline text-headline-md tabular-nums">Đang tải</span></div><span class="w-9 h-9 rounded-full glass-pill inline-flex items-center justify-center text-success"><span class="material-symbols-outlined">verified</span></span></div>
+            </section>
+            <section id="messages-container" class="flex flex-col gap-gutter-lg min-h-80">
+              <div id="empty-state" class="glass-surface rounded-xl min-h-80 flex flex-col items-center justify-center text-center p-gutter-xl"><span class="w-16 h-16 rounded-full glass-mint-highlight flex items-center justify-center text-dark-primary mb-gutter-md"><span class="material-symbols-outlined text-3xl">forum</span></span><h2 class="font-headline text-headline-md">Bắt đầu một phiên thử nghiệm</h2><p class="font-body text-body-md text-dark-on-surface-variant max-w-lg">Chọn Dense, MoE hoặc checkpoint fine-tune trong thông số, nhập prompt rồi xem mô hình sinh tiếp. Chọn một prompt mẫu bên dưới để bắt đầu.</p></div>
+            </section>
+          </div>
+        </div>
+        <section id="niah-view" class="view-panel hidden max-w-5xl mx-auto glass-surface rounded-xl p-gutter-xl"><div class="flex items-center gap-gutter-sm mb-gutter-sm"><span class="w-10 h-10 rounded-full bg-dark-primary text-dark-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined">manage_search</span></span><div><h2 class="font-headline text-headline-md">Needle in a Haystack</h2><p class="font-body text-body-sm text-dark-on-surface-variant">Một mẫu synthetic tương tác; không thay thế benchmark held-out.</p></div></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md my-gutter-md"><label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">Context</span><select id="niah-context" class="px-3 py-2 rounded bg-dark-surface-container-low border border-dark-outline-variant"><option>128</option><option selected>512</option><option>1024</option><option>2040</option></select></label><label class="flex flex-col gap-gutter-xs"><span class="font-label text-label-md">Vị trí needle</span><select id="niah-position" class="px-3 py-2 rounded bg-dark-surface-container-low border border-dark-outline-variant"><option value="0.1">10%</option><option value="0.5" selected>50%</option><option value="0.9">90%</option></select></label></div><button id="run-niah-btn" class="inline-flex items-center gap-gutter-sm px-5 py-2.5 rounded-full bg-dark-primary text-dark-on-primary"><span class="material-symbols-outlined">play_arrow</span><span>Chạy một mẫu NIAH</span></button><p id="niah-status" class="mt-gutter-md text-dark-on-surface-variant"></p><div id="niah-output" class="hidden mt-gutter-md flex flex-col gap-gutter-md"><div class="glass-mint-highlight p-gutter-md rounded-md"><span class="font-label text-label-sm text-mint-bright">Prompt / haystack</span><pre id="niah-prompt" class="mt-2 whitespace-pre-wrap break-words font-mono text-mono-sm"></pre></div><div class="glass-surface p-gutter-md rounded-md"><span class="font-label text-label-sm text-mint-bright">Continuation</span><pre id="niah-continuation" class="mt-2 whitespace-pre-wrap break-words font-mono text-mono-sm"></pre><p id="niah-result" class="mt-3"></p></div></div></section>
+        <section id="benchmarks-view" class="view-panel hidden max-w-5xl mx-auto"><div class="glass-surface rounded-xl p-gutter-xl"><div class="flex items-start justify-between gap-4 flex-wrap"><div><h2 class="font-headline text-headline-md">Benchmark & kết quả</h2><p class="text-body-sm text-dark-on-surface-variant mt-1">Số liệu thực nghiệm từ reports/; biểu đồ giữ nguyên đơn vị và cấu hình đo.</p></div><span class="glass-pill rounded-full px-3 py-1 text-label-sm text-dark-on-surface-variant">MiniGPT-Sys · Research Lab</span></div><div id="benchmark-content" class="mt-gutter-lg"><p>Đang tải báo cáo...</p></div></div></section>
+      </main>
+
+      <section id="composer-section" aria-label="Khung nhập prompt" class="shrink-0 pb-gutter-sm pt-gutter-sm">
+        <div class="max-w-5xl mx-auto flex flex-col gap-gutter-sm">
+          <div class="flex flex-wrap items-center gap-gutter-sm"><button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full glass-pill text-dark-on-surface" data-prompt="Once upon a time, a little fox found a glowing key beside the river. It decided to" type="button"><span class="material-symbols-outlined text-label-lg text-dark-primary">auto_awesome</span><span class="font-label text-label-md">Mở đầu truyện</span></button><button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full glass-pill text-dark-on-surface" data-prompt="Một buổi sáng, chú mèo nhỏ nhìn thấy một chiếc thuyền giấy trôi bên bờ hồ. Chú quyết định" type="button"><span class="font-label text-label-md">Prompt tiếng Việt</span></button><button class="preset-chip inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full glass-pill text-dark-on-surface" data-prompt="The old lighthouse keeper opened the letter and found" type="button"><span class="font-label text-label-md">Tiếp tục câu chuyện</span></button></div>
+          <form id="chat-form" class="glass-surface p-gutter-md rounded-lg focus-within:border-dark-primary flex flex-col gap-gutter-sm"><div class="flex items-center gap-gutter-sm"><button id="selected-model-chip" type="button" title="Bấm để chọn checkpoint" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full bg-dark-surface-container text-dark-on-surface border border-dark-outline-variant font-label text-label-sm hover:border-dark-primary hover:text-dark-primary transition-colors">Dense · M2 (~70M)</button><button id="cache-chip" type="button" aria-pressed="true" class="inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full glass-pill font-label text-label-sm text-success hover:border-dark-primary hover:text-dark-primary transition-colors" title="Bấm để bật hoặc tắt KV Cache">KV Cache · bật</button></div><label for="prompt-input" class="sr-only">Nhập prompt thử nghiệm</label><textarea id="prompt-input" rows="2" placeholder="Nhập prompt thử nghiệm cho MiniGPT-Sys..." class="w-full resize-none border-0 bg-transparent p-0 text-dark-on-surface font-body text-body-md placeholder:text-dark-on-surface-variant focus:ring-0 focus:outline-none"></textarea><div class="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-dark-outline-variant"><span id="token-counter" class="font-mono text-mono-sm text-dark-on-surface-variant px-gutter-xs">~0 tokens</span><button id="send-btn" type="submit" class="inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-2 rounded-full bg-dark-on-surface text-dark-surface hover:bg-dark-primary transition-colors"><span id="send-label" class="font-label text-label-lg">Sinh tiếp</span><span class="material-symbols-outlined text-label-lg">arrow_upward</span></button></div></form>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script>
+  (() => {
+    const $ = (id) => document.getElementById(id);
+    const sessionKey = 'minigpt-mintglass-sessions-v1';
+    let sessions = JSON.parse(localStorage.getItem(sessionKey) || '[]');
+    let activeId = null;
+    let promptCount = 0;
+    let latencies = [];
+    let generatedTokens = 0;
+    let useKVCache = true;
+    const currentSettings = () => ({ model: $('model-select').value, precision: $('precision-select').value, max_new_tokens: Number($('maxtok-input').value), temperature: Number($('temp-slider').value), top_k: Number($('topk-slider').value), use_cache: useKVCache, seed: Number($('seed-input').value) });
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const activeSession = () => sessions.find(s => s.id === activeId);
+    function persist() { localStorage.setItem(sessionKey, JSON.stringify(sessions)); }
+    function updateStats() { $('total-tokens').textContent = generatedTokens.toLocaleString(); $('avg-latency').textContent = latencies.length ? (latencies.reduce((a,b)=>a+b,0)/latencies.length).toFixed(2)+'s' : '—'; }
+    function renderSessions(filter='') {
+      const box = $('session-list'); box.innerHTML = '';
+      sessions.filter(s => s.title.toLowerCase().includes(filter.toLowerCase())).slice().sort((a,b)=>b.updated-a.updated).forEach(s => {
+        const btn = document.createElement('button'); btn.type='button'; btn.className='session-item w-full text-left px-3.5 py-2.5 rounded-full flex items-center justify-between gap-gutter-sm transition-colors '+(s.id===activeId?'bg-dark-on-surface text-dark-surface':'text-dark-on-surface-variant hover:bg-dark-surface-container');
+        btn.innerHTML='<span class="inline-flex items-center gap-gutter-sm min-w-0"><span class="material-symbols-outlined text-title-md">chat_bubble</span><span class="font-label text-label-md truncate">'+esc(s.title)+'</span></span><span class="font-mono text-mono-sm opacity-75">'+new Date(s.updated).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})+'</span>';
+        btn.addEventListener('click',()=>{activeId=s.id; showView('chat'); renderSessions($('history-search').value); renderMessages(); $('active-session-title').textContent=s.title;}); box.appendChild(btn);
+      });
+    }
+    function renderMessages() {
+      const box=$('messages-container'), session=activeSession(); box.innerHTML=''; promptCount=0; generatedTokens=0;
+      if(!session || !session.messages.length) { box.innerHTML='<div id="empty-state" class="glass-surface rounded-xl min-h-80 flex flex-col items-center justify-center text-center p-gutter-xl"><span class="w-16 h-16 rounded-full glass-mint-highlight flex items-center justify-center text-dark-primary mb-gutter-md"><span class="material-symbols-outlined text-3xl">forum</span></span><h2 class="font-headline text-headline-md">Bắt đầu một phiên thử nghiệm</h2><p class="font-body text-body-md text-dark-on-surface-variant max-w-lg">Chọn Dense, MoE hoặc checkpoint fine-tune trong thông số, nhập prompt rồi xem mô hình sinh tiếp. Chọn một prompt mẫu bên dưới để bắt đầu.</p></div>'; updateStats(); return; }
+      session.messages.forEach((m,i)=>{
+        if(m.role==='user') { promptCount++; const wrap=document.createElement('div'); wrap.className='flex justify-end'; wrap.innerHTML='<div class="max-w-2xl p-gutter-lg rounded-md glass-mint-highlight text-dark-on-surface flex flex-col gap-gutter-sm"><div class="flex items-center justify-between gap-gutter-md"><span class="font-label text-label-sm text-mint-bright">Bạn · Prompt #'+promptCount+'</span><span class="font-mono text-mono-sm text-dark-on-surface-variant">'+esc(m.time||'')+'</span></div><p class="font-body text-body-md text-pretty whitespace-pre-wrap"></p></div>'; wrap.querySelector('p').textContent=m.content; box.appendChild(wrap); }
+        else { if(m.token_count) generatedTokens+=m.token_count; const card=document.createElement('article'); card.className='glass-surface p-gutter-lg rounded-md flex flex-col gap-gutter-md'; card.innerHTML='<header class="flex flex-wrap items-center justify-between gap-gutter-sm"><div class="flex items-center gap-gutter-sm"><span class="w-8 h-8 rounded-full bg-dark-primary text-dark-on-primary inline-flex items-center justify-center"><span class="material-symbols-outlined">smart_toy</span></span><h2 class="font-headline text-title-md">MiniGPT-Sys · '+esc(m.model||'Checkpoint')+'</h2></div><p class="font-mono text-mono-sm text-mint-bright glass-pill px-3 py-1 rounded-full">'+(m.token_count||0)+' tokens · '+(m.elapsed_seconds||0).toFixed(2)+'s · temp '+(m.temperature||0).toFixed(2)+'</p></header><div class="font-body text-body-md text-pretty whitespace-pre-wrap break-words"></div><details class="text-body-sm text-dark-on-surface-variant"><summary class="cursor-pointer">Thông tin checkpoint</summary><pre class="mt-2 whitespace-pre-wrap break-words font-mono text-mono-sm"></pre></details><footer class="flex items-center justify-between pt-gutter-sm border-t border-dark-outline-variant"><button type="button" class="copy-btn inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full text-dark-on-surface-variant" data-copy="'+i+'"><span class="material-symbols-outlined">content_copy</span><span>Sao chép</span></button><button type="button" class="rerun-btn inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full text-dark-primary" data-prompt-index="'+(i-1)+'"><span class="material-symbols-outlined">refresh</span><span>Chạy lại</span></button></footer>'; card.querySelector('div.font-body').textContent=m.content; card.querySelector('details pre').textContent=m.info||''; box.appendChild(card); }
+      }); updateStats(); $('chat-stream').scrollTop=$('chat-stream').scrollHeight;
+    }
+    function showView(name) { document.querySelectorAll('.view-panel').forEach(v=>v.classList.add('hidden')); const panel=$(name==='chat'?'chat-view':name==='niah'?'niah-view':'benchmarks-view');panel.classList.remove('hidden');panel.style.animation='none';void panel.offsetWidth;panel.style.animation='';$('composer-section').classList.toggle('hidden',name!=='chat');$('active-session-title').textContent=name==='chat'?(activeSession()?.title||'Prompt Lab'):name==='niah'?'Needle in a Haystack':'Benchmark & kết quả';document.querySelectorAll('.nav-tool').forEach(b=>b.classList.toggle('bg-dark-surface-container',b.dataset.view===name)); }
+    async function sendPrompt(text) {
+      text=text.trim(); if(!text) return;
+      if(!activeSession()) { activeId=crypto.randomUUID(); sessions.push({id:activeId,title:text.slice(0,32)+(text.length>32?'…':''),updated:Date.now(),messages:[]}); }
+      const session=activeSession(); session.messages.push({role:'user',content:text,time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}); session.updated=Date.now(); if(session.messages.length===1){session.title=text.slice(0,32)+(text.length>32?'…':''); $('active-session-title').textContent=session.title;}
+      persist(); renderSessions($('history-search').value); renderMessages(); $('send-btn').disabled=true; $('send-label').textContent='Đang sinh…';
+      const pending={role:'assistant',content:'Đang nạp checkpoint và sinh token…',model:$('model-select').value,token_count:0,elapsed_seconds:0,temperature:Number($('temp-slider').value),pending:true}; session.messages.push(pending); renderMessages();
+      try { const res=await fetch('/api/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...currentSettings(),prompt:text})}); const data=await res.json(); if(!res.ok) throw new Error(data.detail||'Inference thất bại'); Object.assign(pending,{content:data.continuation||'(Mô hình không sinh thêm token.)',token_count:data.token_count,elapsed_seconds:data.elapsed_seconds,info:data.info,pending:false}); latencies.push(data.elapsed_seconds); if(latencies.length>20)latencies.shift(); persist(); renderMessages(); }
+      catch(err){pending.content='Lỗi: '+err.message; pending.error=true; pending.pending=false; persist(); renderMessages();}
+      finally{$('send-btn').disabled=false;$('send-label').textContent='Sinh tiếp';$('prompt-input').value='';$('prompt-input').dispatchEvent(new Event('input'));$('prompt-input').focus();}
+    }
+    $('toggle-left-btn').addEventListener('click',()=>$('left-sidebar').classList.toggle('hidden'));
+    function setParamsOpen(open=true) { const drawer=$('params-drawer'); drawer.classList.toggle('hidden',!open); $('toggle-params-btn').setAttribute('aria-expanded',String(open)); if(open) $('model-select').focus({preventScroll:true}); }
+    $('toggle-params-btn').addEventListener('click',()=>setParamsOpen($('params-drawer').classList.contains('hidden')));
+    $('profile-settings-btn').addEventListener('click',()=>setParamsOpen(true));
+    $('selected-model-chip').addEventListener('click',()=>setParamsOpen(true));
+    $('cache-chip').addEventListener('click',()=>{useKVCache=!useKVCache;$('cache-chip').textContent='KV Cache · '+(useKVCache?'bật':'tắt');$('cache-chip').className='inline-flex items-center gap-gutter-xs px-3 py-1 rounded-full glass-pill font-label text-label-sm '+(useKVCache?'text-success':'text-warning')+' hover:border-dark-primary hover:text-dark-primary transition-colors';$('cache-chip').setAttribute('aria-pressed',String(useKVCache));});
+    async function checkBackend() { const label=$('backend-status-label'),dot=$('backend-status-dot'),button=$('backend-status'); label.textContent='Đang kiểm tra…'; dot.className='w-2 h-2 rounded-full bg-warning'; button.disabled=true; try { const response=await fetch('/api/health',{cache:'no-store'}); if(!response.ok) throw new Error('HTTP '+response.status); const data=await response.json(); if(data.status!=='ok') throw new Error('Backend chưa sẵn sàng'); label.textContent='Local inference · sẵn sàng'; dot.className='w-2 h-2 rounded-full bg-success'; button.title='Backend hoạt động · bấm để kiểm tra lại'; } catch(error) { label.textContent='Backend ngoại tuyến'; dot.className='w-2 h-2 rounded-full bg-error'; button.title='Không kết nối được backend · bấm để thử lại'; } finally { button.disabled=false; } }
+    $('backend-status').addEventListener('click',checkBackend);
+    $('new-experiment-btn').addEventListener('click',()=>{activeId=null;showView('chat');renderMessages();renderSessions($('history-search').value);$('prompt-input').focus();});
+    $('history-search').addEventListener('input',e=>renderSessions(e.target.value));
+    $('temp-slider').addEventListener('input',e=>{$('temp-val').textContent=Number(e.target.value).toFixed(2);$('params-summary-label').textContent='Thông số · '+Number(e.target.value).toFixed(2);});
+    $('topk-slider').addEventListener('input',e=>$('topk-val').textContent=e.target.value);
+    $('model-select').addEventListener('change',()=>{$('selected-model-chip').textContent=$('model-select').selectedOptions[0]?.textContent||'Checkpoint';});
+    $('chat-form').addEventListener('submit',e=>{e.preventDefault();sendPrompt($('prompt-input').value);});
+    $('prompt-input').addEventListener('input',e=>{const words=e.target.value.trim()?e.target.value.trim().split(/\s+/).length:0;$('token-counter').textContent='~'+Math.round(words*1.4)+' tokens';});
+    document.querySelectorAll('.preset-chip').forEach(b=>b.addEventListener('click',()=>{$('prompt-input').value=b.dataset.prompt;$('prompt-input').dispatchEvent(new Event('input'));$('prompt-input').focus();}));
+    document.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view)));
+    $('niah-top-btn').addEventListener('click',()=>showView('niah'));
+    $('messages-container').addEventListener('click',e=>{const copy=e.target.closest('.copy-btn');if(copy){const s=activeSession(),m=s?.messages[Number(copy.dataset.copy)];if(m)navigator.clipboard.writeText(m.content);return;}const rerun=e.target.closest('.rerun-btn');if(rerun){const s=activeSession(),m=s?.messages[Number(rerun.dataset.promptIndex)];if(m)sendPrompt(m.content);}});
+    $('run-niah-btn').addEventListener('click',async()=>{showView('niah');$('niah-status').textContent='Đang tạo haystack và chạy inference…';$('niah-output').classList.add('hidden');try{const res=await fetch('/api/niah',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:$('model-select').value,precision:$('precision-select').value,context_length:Number($('niah-context').value),position:Number($('niah-position').value),use_cache:useKVCache,seed:Number($('seed-input').value)})});const data=await res.json();if(!res.ok)throw new Error(data.detail||'NIAH thất bại');$('niah-prompt').textContent=data.prompt;$('niah-continuation').textContent=data.continuation;$('niah-result').textContent=data.result;$('niah-output').classList.remove('hidden');$('niah-status').textContent='Hoàn tất';}catch(err){$('niah-status').textContent='Lỗi: '+err.message;}});
+    function card(title, value, detail) {return '<article class="glass-surface p-gutter-lg rounded-md"><span class="font-label text-label-sm text-dark-on-surface-variant">'+esc(title)+'</span><p class="font-headline text-headline-md mt-1">'+esc(value)+'</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">'+esc(detail||'')+'</p></article>';}
+    fetch('/api/models').then(r=>r.json()).then(d=>{const select=$('model-select');select.innerHTML='';d.models.forEach(m=>{const o=document.createElement('option');o.value=m.name;o.textContent=m.name+(m.available?'':' · thiếu checkpoint');o.disabled=!m.available;select.appendChild(o);});const first=d.models.find(m=>m.available);if(first){select.value=first.name;$('selected-model-chip').textContent=first.name;}else{$('send-btn').disabled=true;}}).catch(()=>{});
+    function metricCard(title,value,detail,delay=0){return `<article class="metric-card chart-card glass-surface p-gutter-lg rounded-md" style="animation-delay:${delay}ms"><span class="font-label text-label-sm text-dark-on-surface-variant">${esc(title)}</span><p class="font-headline text-headline-md mt-1">${esc(value)}</p><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">${esc(detail||'')}</p></article>`;}
+    function chartPanel(title,subtitle,svg,delay=0){return `<section class="chart-card glass-surface p-gutter-lg rounded-md" style="animation-delay:${delay}ms"><h3 class="font-headline text-title-md">${esc(title)}</h3><p class="font-body text-body-sm text-dark-on-surface-variant mt-1">${esc(subtitle)}</p><div class="mt-4 overflow-x-auto">${svg}</div></section>`;}
+    function barSvg(rows,{max,color='#34D399',unit='',width=560}={}){const rowH=42, top=10, height=top+rows.length*rowH+12, left=142, plot=width-left-72;let out=`<svg role="img" aria-label="${esc(rows.map(r=>`${r.label}: ${r.value}${unit}`).join(', '))}" viewBox="0 0 ${width} ${height}" class="w-full min-w-[360px]" xmlns="http://www.w3.org/2000/svg">`;rows.forEach((r,i)=>{const y=top+i*rowH, w=Math.max(0,plot*r.value/max);out+=`<text x="0" y="${y+19}" fill="#A7C4BA" font-size="12">${esc(r.label)}</text><rect x="${left}" y="${y+4}" width="${plot}" height="18" rx="9" fill="rgba(255,255,255,.07)"/><rect class="chart-bar" data-width="${w}" x="${left}" y="${y+4}" width="0" height="18" rx="9" fill="${color}" style="transition-delay:${i*90}ms"/><text x="${left+w+8}" y="${y+18}" fill="#F0FDF9" font-size="12">${r.value.toFixed(2)}${unit}</text>`;});return out+'</svg>';}
+    function renderBenchmarkCharts(d){const x=d.moe?.results||{},dense=x.dense,moe=x.moe,kv=d.kv?.results||[],niah=d.niah?.curriculum;let summary='',charts='';if(dense)summary+=metricCard('Dense · M4',`${(dense.parameters_total/1e6).toFixed(1)}M tham số`,`PPL ${dense.validation_perplexity.toFixed(3)} · ${dense.generation_tokens_per_second.toFixed(1)} token/s`,0);if(moe)summary+=metricCard('MoE-4 Top-2 · M4',`${(moe.parameters_total/1e6).toFixed(1)}M tổng · ${(moe.parameters_activated/1e6).toFixed(1)}M active`,`PPL ${moe.validation_perplexity.toFixed(3)} · ${moe.generation_tokens_per_second.toFixed(1)} token/s`,60);if(niah)summary+=metricCard('NIAH · M9',`${niah.correct}/${niah.total} · ${(niah.accuracy*100).toFixed(1)}%`,'Held-out benchmark; báo cáo đã lưu',120);if(d.int8)summary+=metricCard('INT8 weight-only · M6',`${d.int8.storage.compression_ratio.toFixed(2)}× nén checkpoint`,`PPL relative change +${d.int8.ppl_relative_change_percent.toFixed(4)}% · giải lượng tử khi tính`,180);if(dense&&moe){charts+=chartPanel('Dense và MoE: tốc độ sinh','Tokens/giây · cùng cấu hình M4, context 1024, FP16.',barSvg([{label:'Dense · M4',value:dense.generation_tokens_per_second},{label:'MoE-4 Top-2 · M4',value:moe.generation_tokens_per_second}],{max:Math.max(dense.generation_tokens_per_second,moe.generation_tokens_per_second)*1.18,unit:' tok/s'}),0);charts+=chartPanel('Dense và MoE: perplexity','PPL thấp hơn là tốt hơn; so sánh trên cùng validation.',barSvg([{label:'Dense · M4',value:dense.validation_perplexity},{label:'MoE-4 Top-2 · M4',value:moe.validation_perplexity}],{max:Math.max(dense.validation_perplexity,moe.validation_perplexity)*1.3,color:'#6EE7B7'}),70);}if(kv.length){const rows=kv.map(r=>({label:`Context ${r.context_length}`,value:r.speedup_tokens_per_second}));charts+=chartPanel('KV Cache theo độ dài context','Tốc độ cache / không cache · 1.00× là ngang nhau; trên 1 nhanh hơn.',barSvg(rows,{max:Math.max(1.08,...rows.map(r=>r.value))*1.03,color:'#34D399',unit:'×'}),140);const latency=kv.map(r=>({label:`${r.context_length} · cache`,value:r.cache.next_token_latency_ms}));charts+=chartPanel('Độ trễ token tiếp theo khi bật cache','Mili giây/token · benchmark M3, FP16 trên Tesla T4.',barSvg(latency,{max:Math.max(...latency.map(r=>r.value))*1.2,color:'#6EE7B7',unit:' ms'}),210);}if(niah?.by_context_position){const grouped=new Map();niah.by_context_position.forEach(r=>{const v=grouped.get(r.context)||{sum:0,n:0};v.sum+=r.accuracy*100;v.n++;grouped.set(r.context,v);});const rows=[...grouped].map(([context,v])=>({label:`Context ${context}`,value:v.sum/v.n}));charts+=chartPanel('NIAH M9 theo context','Độ chính xác trung bình qua các vị trí needle · held-out, không phải mẫu demo.',barSvg(rows,{max:100,color:'#34D399',unit:'%'}),280);}const notes='<p class="mt-4 text-body-sm text-dark-on-surface-variant">Lưu ý: KV Cache giúp tránh tính lại key/value, nhưng benchmark này cho thấy mức tăng tốc tùy context và có thể gần 1×. Kết quả đo trên Tesla T4; không đại diện mọi thiết bị.</p>';const content=$('benchmark-content');content.innerHTML=`<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">${summary||metricCard('Chưa có report','Không tìm thấy dữ liệu','Kiểm tra thư mục reports/')}</div><div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-md mt-gutter-lg">${charts||'<p class="text-dark-on-surface-variant">Chưa đủ dữ liệu để vẽ biểu đồ.</p>'}</div>${notes}`;requestAnimationFrame(()=>content.querySelectorAll('.chart-bar').forEach(el=>{el.setAttribute('width',el.dataset.width);}));$('niah-score').textContent=niah?`${niah.correct}/${niah.total}`:'Không có report';}
+    fetch('/api/benchmarks').then(r=>r.json()).then(renderBenchmarkCharts).catch(()=>{$('benchmark-content').textContent='Không tải được reports/.';$('niah-score').textContent='Không có report';});
+    renderSessions();renderMessages();showView('chat');checkBackend();
+    document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='n'){e.preventDefault();$('new-experiment-btn').click();}if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('history-search').focus();}});
+  })();
+  </script>
+</body></html>

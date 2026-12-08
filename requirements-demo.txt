@@ -1,0 +1,4 @@
+# Install a PyTorch build matching your CPU/CUDA environment first if needed.
+-r requirements.txt
+fastapi>=0.115,<1
+uvicorn>=0.30,<1

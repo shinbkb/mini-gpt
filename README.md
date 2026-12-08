@@ -20,6 +20,31 @@ Kế hoạch: [IMPLEMENTATION_PLAN_VI.md](IMPLEMENTATION_PLAN_VI.md).
 M3 benchmark KV cache; M4 train/compare Dense và MoE; M5 fine-tune long context;
 M6 thực hiện INT8 PTQ và ghi rõ giới hạn native INT8 compute.
 
+## Web demo
+
+The local Mint Glass web app follows the supplied HTML interface and offers text
+generation with the M2 Dense, M4 controlled Dense, M4 MoE-4 Top-2, M5
+long-context, M9 NIAH-curriculum, and M6 weight-only INT8 checkpoints; a
+synthetic NIAH trial; and summaries of saved benchmark reports. It loads one
+checkpoint at a time. INT8 weights are dequantized when loaded, so this is not
+native INT8 inference.
+
+After placing the downloaded Kaggle checkpoints under the expected `runs/` and
+`reports/` paths (or setting the environment variables below), install the demo
+dependencies and start the local app:
+
+```bash
+python -m pip install -r requirements-demo.txt
+python demo_app.py
+```
+
+Open `http://127.0.0.1:7860`. The page is served from `web/index.html`; its
+generation, NIAH, and report panels call the local Python backend. If the M9 run directory differs, set
+`MINIGPT_NIAH_CHECKPOINT=/path/to/tier3_long/best.zip`. Other optional overrides:
+`MINIGPT_DENSE_CHECKPOINT`, `MINIGPT_DENSE_M4_CHECKPOINT`, `MINIGPT_MOE_CHECKPOINT`,
+`MINIGPT_LONG_CONTEXT_CHECKPOINT`, `MINIGPT_INT8_CHECKPOINT`,
+`MINIGPT_TOKENIZER`, and `MINIGPT_DEVICE=auto|cpu|cuda`.
+
 ## Ubuntu — cài đặt và kiểm tra CPU
 
 Yêu cầu Python >=3.11. Từ thư mục gốc repository:

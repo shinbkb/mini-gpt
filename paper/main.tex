@@ -1,0 +1,314 @@
+% !TeX program = xelatex
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+\usepackage{fontspec}
+\setmainfont{Noto Serif}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{tikz}
+\usepackage{balance}
+\usepackage{array}
+\usetikzlibrary{arrows.meta,positioning}
+\pagestyle{plain}
+\renewcommand{\abstractname}{Tóm tắt}
+\renewcommand{\IEEEkeywordsname}{Từ khóa}
+\renewcommand{\tablename}{Bảng}
+\renewcommand{\figurename}{Hình}
+\renewcommand{\refname}{Tài liệu tham khảo}
+% IEEEtran's small-caps section style does not map Vietnamese Unicode reliably.
+% Keep its spacing and numbering while using a Vietnamese-capable bold face.
+\makeatletter
+\def\section{\@startsection{section}{1}{\z@}{1.5ex plus 1.5ex minus 0.5ex}{0.7ex plus 1ex minus 0ex}{\normalfont\normalsize\centering\bfseries}}
+% Keep IEEE caption placement while avoiding small-caps conversion of accents.
+\long\def\@makecaption#1#2{%
+  \ifx\@captype\@IEEEtablestring
+    \footnotesize\bgroup\par\centering\@IEEEtabletopskipstrut
+    {\normalfont\footnotesize #1}\\{\normalfont\footnotesize #2}\par
+    \addvspace{0.5\baselineskip}\egroup\@IEEEtablecaptionsepspace
+  \else
+    \@IEEEfigurecaptionsepspace
+    \setbox\@tempboxa\hbox{\normalfont\footnotesize #1.\nobreakspace #2}%
+    \ifdim\wd\@tempboxa>\hsize
+      \parbox[t]{\hsize}{\normalfont\footnotesize\noindent #1.\nobreakspace #2}%
+    \else
+      \hbox to\hsize{\normalfont\footnotesize\hfil\box\@tempboxa\hfil}%
+    \fi
+  \fi}
+\makeatother
+
+\title{Xây dựng và đánh giá Transformer giải mã gọn nhẹ: Tokenizer, KV Cache, MoE, truy xuất ngữ cảnh dài và lượng tử hóa INT8}
+\author{\IEEEauthorblockN{Khắc Bình}\IEEEauthorblockA{Đồ án nghiên cứu sinh viên}}
+
+\begin{document}
+\maketitle
+\thispagestyle{plain}
+
+\begin{abstract}
+Bài báo xây dựng hệ thống mô hình ngôn ngữ decoder-only bằng PyTorch, gồm tokenizer byte-level BPE, KV cache động, mô hình Dense/MoE, mở rộng RoPE, tinh chỉnh truy xuất và lượng tử hóa hậu huấn luyện INT8 chỉ trên trọng số. Với 81,92 triệu lượt token huấn luyện, Dense 70,02 triệu tham số đạt PPL validation 3,083 và 65,0 token/s; MoE Top-2 119,20 triệu tham số đạt 3,127 và 33,9 token/s. Ở ngữ cảnh 128--2048, tỷ lệ thông lượng cache/không cache là 0,972--1,022, trong khi VRAM đỉnh tăng 3,4--120,0 MiB. Mở rộng RoPE đơn thuần đạt 0/240 exact-match NIAH zero-shot; curriculum truy xuất đạt 239/240 trên key giữ lại, gồm 59/60 ở 2040 token. INT8 giảm payload 3,98 lần với PPL tăng tương đối 0,00618\%; phép đánh giá giải lượng tử về FP32 nên chưa chứng minh tốc độ native INT8. Kết quả chỉ phản ánh nguyên mẫu có kiểm soát, không khẳng định năng lực suy luận tổng quát, làm theo chỉ dẫn hay an toàn.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Transformer giải mã, byte-level BPE, KV cache, mixture of experts, ngữ cảnh dài, NIAH, lượng tử hóa hậu huấn luyện
+\end{IEEEkeywords}
+
+\section{Giới thiệu}
+Transformer giải mã dự đoán token kế tiếp từ các token bên trái nó \cite{vaswani2017attention,brown2020language}. Dù công thức mô hình gọn, hiệu năng hệ thống phụ thuộc vào nhiều đánh đổi: tokenizer quyết định chuỗi đầu vào; attention phải tính lại khóa và giá trị ở các bước sinh nếu không lưu cache; expert thưa tăng dung lượng tham số nhưng làm phát sinh chi phí định tuyến; và cửa sổ vị trí dài hơn không tự động khiến mô hình truy xuất được thông tin ở xa.
+
+Đồ án triển khai các thành phần nền tảng theo yêu cầu: Transformer decoder-only, tokenizer tự xây dựng, cấu trúc KV cache động và profiling First Token Latency, Next Token Latency, thông lượng cùng VRAM tại các ngữ cảnh tăng dần. Các thí nghiệm mở rộng so sánh Dense/MoE, RoPE ngữ cảnh dài, tinh chỉnh truy xuất và lượng tử hóa trọng số. Câu hỏi nghiên cứu là: (1) Dense và MoE có chất lượng, tốc độ khác nhau thế nào khi cùng ngân sách token; (2) cache có lợi ích gì ở ngữ cảnh 128, 512, 1024, 2048; (3) chỉ kéo dài ngữ cảnh có giúp truy xuất hay không; và (4) INT8 giảm dung lượng lưu trữ đến mức nào.
+
+Các kết quả cho thấy Dense nhanh hơn và có PPL thấp hơn MoE trong cấu hình đã đo. KV cache hoạt động đúng theo mục đích tái sử dụng trạng thái nhưng chưa đem lại cải thiện tốc độ đáng kể với đường giải mã hiện tại. Mở rộng RoPE lên 2048 chưa giúp NIAH zero-shot; tinh chỉnh theo curriculum cải thiện mạnh exact-match trên tác vụ tổng hợp có định dạng cố định. INT8 giảm kích thước checkpoint nhưng phép đo chất lượng giải lượng tử trọng số về FP32.
+
+Đóng góp của bài gồm: tokenizer byte-level BPE và Transformer có thể kiểm tra; so sánh Dense/MoE kèm số tham số tổng và tham số hoạt hóa; profiling cache ở bốn độ dài ngữ cảnh với độ trễ, tốc độ và bộ nhớ; và đánh giá tách biệt giữa mở rộng vị trí với tinh chỉnh truy xuất.
+
+\section{Công trình liên quan}
+Transformer thay thế hồi quy bằng self-attention và mạng truyền thẳng theo vị trí \cite{vaswani2017attention}; mô hình ngôn ngữ tự hồi quy mở rộng công thức decoder này \cite{brown2020language}. BPE tạo biểu diễn dưới từ bằng cách gộp các cặp đơn vị thường gặp \cite{sennrich2016subword}. Trong đồ án, đơn vị ban đầu là byte UTF-8 để biểu diễn được văn bản tùy ý mà không cần nhánh unknown-token.
+
+RoPE mã hóa vị trí tương đối thông qua phép quay trên vector truy vấn và khóa \cite{su2021roformer}. MoE kích hoạt một tập con expert cho mỗi token, giúp tăng số tham số lưu trữ nhưng thêm chi phí định tuyến và cân bằng tải \cite{shazeer2017moe,fedus2022switch}. KV cache lưu khóa/giá trị của các token đã xử lý để tránh tính lại ở các bước giải mã tiếp theo \cite{pope2023inference}. Các đánh giá ngữ cảnh dài cũng chỉ ra độ dài cửa sổ và khả năng sử dụng thông tin trong cửa sổ là hai thuộc tính khác nhau \cite{liu2024lost}.
+
+\section{Thiết kế hệ thống}
+\subsection{Tokenizer và dữ liệu}
+Tokenizer \texttt{ByteLevelBPE} khởi tạo từ 256 giá trị byte, dành ba ID cho padding, bắt đầu và kết thúc chuỗi. Văn bản Unicode được tách thành các đoạn khoảng trắng, từ và dấu câu, sau đó lặp lại phép gộp cặp kề nhau có tần suất cao nhất; trường hợp hòa được xử lý tất định theo cặp ID. Kích thước từ vựng mục tiêu là 8.000 token. Quy tắc gộp và biểu diễn byte được lưu trong artifact JSON có phiên bản.
+
+Dữ liệu huấn luyện là TinyStories, bộ truyện ngắn tổng hợp dùng cho nghiên cứu mô hình ngôn ngữ quy mô nhỏ \cite{eldan2024tinystories}. Dense và MoE dùng chung tokenizer và token cache. Cấu hình M4 có 10.000 bước, batch 4, tích lũy gradient 2, độ dài chuỗi 1024, tương đương 81,92 triệu lượt token cho mỗi mô hình, chưa tính validation. Đây là cân bằng số lượt token, không phải FLOPs hay năng lực tính toán hữu hiệu.
+
+Chỉ số tokenizer được đo trên phiên bản dữ liệu TinyStories cố định; tập mẫu lấy theo thứ tự đầu tiên, không xáo trộn. Từ vựng 8.000 token được học trong 3,91 giây. Tokenizer có SHA-256 \texttt{dbabcd62e959...1333023d0}. Thông lượng mã hóa được đo trên cùng môi trường chạy, không bao gồm thời gian tải dữ liệu.
+\begin{table}[t]
+\caption{Dữ liệu và thông lượng tokenizer byte-level BPE.}
+\label{tab:tokenizer}\centering\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lrrr}\toprule
+Tập & Số truyện & Token đã mã hóa & Mã hóa (token/s)\\\midrule
+Huấn luyện & 20.000 & 7.731.976 & 168.980\\
+Validation & 1.000 & 339.797 & 152.069\\\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[node distance=0.5cm, b/.style={draw,rounded corners,fill=blue!5,align=center,text width=2.25cm,minimum height=0.85cm,font=\small},a/.style={-{Stealth},thick}]
+\node[b] (txt) {Văn bản};
+\node[b,right=of txt] (tok) {Byte-level BPE\\8.000 token};
+\node[b,right=of tok] (emb) {Embedding\\+ vị trí RoPE};
+\node[b,right=of emb,text width=2.6cm] (dec) {12 khối decoder\\Attention nhân quả\\FFN Dense hoặc MoE};
+\node[b,right=of dec] (head) {RMSNorm\\LM head buộc trọng số};
+\node[b,right=of head] (out) {Logit token kế tiếp\\lấy mẫu};
+\draw[a] (txt)--(tok); \draw[a] (tok)--(emb); \draw[a] (emb)--(dec); \draw[a] (dec)--(head); \draw[a] (head)--(out);
+\node[b,below=0.55cm of dec,text width=3.0cm,fill=green!8] (cache) {KV cache tùy chọn theo tầng\\prefill một lần, nối khi giải mã};
+\draw[a,dashed] (cache.north)--node[right,font=\scriptsize]{tái sử dụng} (dec.south);
+\end{tikzpicture}
+\caption{Sơ đồ hệ thống MiniGPT-Sys. MoE thay thế phần FFN; KV cache giữ trạng thái khóa/giá trị của từng tầng.}
+\label{fig:system}
+\end{figure*}
+
+\subsection{Transformer Dense và MoE}
+Mô hình Dense có 12 khối Transformer pre-norm, mỗi khối gồm RMSNorm, causal multi-head self-attention, kết nối residual, RMSNorm thứ hai và FFN GELU. Chiều ẩn là 640, 10 head kích thước 64, FFN 2.944 chiều; embedding và phép chiếu đầu ra dùng chung trọng số. Tổng số tham số là 70.016.640.
+
+MoE thay FFN bằng router theo token cùng bốn expert; router chọn hai expert có xác suất cao nhất và chuẩn hóa trọng số đầu ra. Mỗi expert có chiều ẩn 1.536. Hàm mất mát có thêm hệ số cân bằng tải 0,01. Mô hình có 119.199.360 tham số tổng và khoảng 72.013.440 tham số hoạt hóa mỗi token. Con số tham số hoạt hóa là ước lượng kiến trúc, không phải FLOPs phần cứng được đo.
+
+Cụ thể, với xác suất router $p_{t,e}$ cho token $t$ và expert $e$, đầu ra MoE là $\sum_{e\in\mathrm{TopK}(p_t,2)} \tilde p_{t,e} E_e(x_t)$, trong đó $\tilde p$ là trọng số được chuẩn hóa trên hai expert được chọn. Thành phần auxiliary loss có hệ số 0,01 nhằm hạn chế tập trung tải vào một expert. Báo cáo huấn luyện ghi nhận số lượt định tuyến 25.063, 24.605, 23.923 và 24.713 (tương ứng khoảng 25,5\%, 25,0\%, 24,3\% và 25,1\% trong tổng số lượt được ghi nhận). Báo cáo không xác nhận các bộ đếm này bao phủ toàn bộ 81,92 triệu lượt token, do đó chỉ diễn giải chúng là thống kê routing được ghi lại, không phải tổng kiểm kê cả lần chạy.
+
+\subsection{KV cache và giải mã}
+Cache gồm một mục có thể cập nhật cho mỗi tầng attention. Mỗi mục lưu tensor khóa và giá trị dạng $(B,H,T,d_h)$. Giai đoạn prefill nạp toàn prompt; mỗi bước sinh sau đó nối khóa/giá trị mới và attention trên trạng thái tích lũy. Có thể tắt cache để tính lại ngữ cảnh, tạo cặp phép đo có/không cache.
+
+Với $L$ tầng, batch $B$, số head $H$, chiều head $d_h$, độ dài $T$ và $b$ byte mỗi phần tử, dung lượng KV lý thuyết xấp xỉ $2LBHTd_hb$. Ở $L=12$, $H=10$, $d_h=64$, FP16 và $B=1$, cache thuần tại $T=2048$ khoảng 60 MiB. Số VRAM chênh lệch đo được bao gồm workspace và tensor trung gian; vì vậy không đồng nhất nó với dung lượng cache thuần.
+
+\subsection{Mở rộng ngữ cảnh, NIAH và INT8}
+M5 tiếp tục huấn luyện checkpoint Dense với chuỗi 2048 token và nội suy tuyến tính RoPE hệ số 2, từ block gốc 1024. Cấu hình tiếp tục huấn luyện dùng AdamW, learning rate $5\times10^{-5}$, batch 1, tích lũy gradient 2, 2.000 bước FP16; do đó có 8,192 triệu token trình bày trong các batch huấn luyện. M9 tinh chỉnh có giám sát trên ví dụ key/value tổng hợp; mục tiêu là đúng bốn chữ số rồi EOS. Giai đoạn curriculum gồm overfit gate ngắn 8 mẫu, sau đó tăng dần độ dài/ngữ cảnh và số mẫu; pha dài cuối huấn luyện tại 512/1024/2040 token và đánh giá chọn checkpoint theo generation exact-match trước loss. Benchmark cuối có 240 ví dụ: bốn độ dài 128, 512, 1024, 2040; ba vị trí needle 10\%, 50\%, 90\%; 20 ví dụ mỗi ô. Key ở benchmark được giữ riêng khỏi key dùng cho train/validation.
+
+M6 lượng tử hóa hậu huấn luyện đối xứng INT8 theo từng hàng đầu ra cho trọng số tuyến tính và lưu scale hàng; activation không lượng tử hóa. Chất lượng được đo sau khi giải lượng tử trọng số về FP32, vì vậy phép đo thể hiện sai số lượng tử và dung lượng lưu trữ, không phải tốc độ nhân ma trận INT8 native.
+
+\section{Phương pháp thực nghiệm}
+\subsection{Phần cứng và chỉ số}
+Các phép đo tăng tốc chạy trên Tesla T4 15 GiB, Python 3.13.16, PyTorch 2.11.0+cu130, CUDA build 13.0. So sánh M4 dùng FP16, ngữ cảnh 1024, batch 8; thông lượng sinh dùng prompt 64 token, sinh 32 token và ba lần lặp. Benchmark cache M3 dùng FP16, hai warm-up, năm lần lặp và 64 token sinh tại mỗi ngữ cảnh.
+
+PPL là $\exp(\ell)$ với $\ell$ là cross-entropy trung bình của token kế tiếp. Thông lượng sinh bằng số token sinh chia thời gian giải mã. First Token Latency gồm prefill prompt và dự đoán token đầu; Next Token Latency là thời gian trung bình cho các token tiếp theo, không gồm prefill. Tỷ lệ tốc độ cache là $R=\mathrm{TPS}_{cache}/\mathrm{TPS}_{\text{không cache}}$. NIAH tính exact-match trên câu trả lời sinh tự do.
+
+Các thí nghiệm ghi seed, thiết bị, độ chính xác số, phiên bản phần mềm, cấu hình mô hình và tham số đánh giá trong báo cáo JSON. Mỗi số liệu cần được diễn giải cùng checkpoint, cấu hình và phần cứng tương ứng.
+
+Cấu hình M4 dùng cùng optimizer AdamW, learning rate đầu $3\times10^{-4}$, weight decay 0,1, warm-up 100 bước, gradient clipping 1, batch 4 và tích lũy 2 trên Dense/MoE; tổng 10.000 bước. Mỗi checkpoint benchmark được chọn theo PPL validation tốt nhất. Vì vậy bảng suy luận dùng best checkpoint, còn loss/thời gian huấn luyện bên dưới là trạng thái cuối bước 10.000; hai cột mô tả hai thời điểm khác nhau và không thay thế nhau.
+
+\section{Kết quả}
+\subsection{So sánh Dense và MoE}
+Bảng~\ref{tab:moe} cho thấy Dense đạt PPL validation 3,083 so với 3,127 của MoE, đồng thời tốc độ sinh cao hơn gần 1,92 lần (65,0 so với 33,9 token/s). MoE tăng khoảng 70\% số tham số tổng nhưng không cải thiện PPL hoặc tốc độ trong lần chạy này. Đây không phải bằng chứng rằng MoE luôn kém hơn: so sánh cân bằng lượt token chứ không cân bằng FLOPs, và chỉ có một cấu hình quy mô nhỏ.
+
+\begin{table*}[t]
+\caption{Kết quả M4 Dense và MoE trên Tesla T4, FP16, ngữ cảnh 1024. Mỗi mô hình dùng 81,92 triệu lượt token.}
+\label{tab:moe}\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+Mô hình & Tham số tổng & Hoạt hóa & PPL val. & Token/s val. & Token/s sinh & VRAM đỉnh\\\midrule
+Dense & 70,02M & 70,02M & 3,083 & 77.860 & 65,0 & 1,34 GiB\\
+MoE-4 Top-2 & 119,20M & 72,01M & 3,127 & 60.164 & 33,9 & 1,34 GiB\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Bảng~\ref{tab:training} cho thấy với cùng số token, MoE tốn thêm khoảng 20\% thời gian huấn luyện và đạt thông lượng huấn luyện thấp hơn. Hình~\ref{fig:traincost} trực quan hóa chi phí và dung lượng tham số; chênh lệch thời gian phản ánh triển khai/top-2 hiện tại trên T4, không phải quy luật của mọi MoE.
+\begin{table*}[t]
+\caption{Chi phí huấn luyện M4 tại bước cuối (10.000 bước), tách biệt với checkpoint tốt nhất dùng ở bảng benchmark.}
+\label{tab:training}\centering\small
+\begin{tabular}{lrrrrrr}\toprule
+Mô hình & Token huấn luyện & Thời gian & Token/s train & VRAM train đỉnh & PPL cuối val. & LR cuối\\\midrule
+Dense & 81,92M & 79,7 phút & 17.134 & 3,16 GiB & 3,350 & $3\times10^{-5}$\\
+MoE-4 Top-2 & 81,92M & 95,7 phút & 14.269 & 4,46 GiB & 3,642 & $3\times10^{-5}$\\\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.052cm]
+\draw[->](0,0)--(4.8,0) node[right,font=\scriptsize]{Mô hình};
+\draw[->](0,0)--(0,120) node[above,font=\scriptsize]{Thời gian huấn luyện (phút)};
+\foreach \y in {0,30,60,90,120}{\draw[gray!25](0,\y)--(4.2,\y);\node[left,font=\scriptsize] at (0,\y){\y};}
+\fill[blue!65] (0.7,0) rectangle (1.5,79.7); \fill[red!65] (2.5,0) rectangle (3.3,95.7);
+\node[below,font=\scriptsize] at (1.1,0){Dense}; \node[below,font=\scriptsize] at (2.9,0){MoE};
+\node[above,font=\scriptsize] at (1.1,79.7){79,7}; \node[above,font=\scriptsize] at (2.9,95.7){95,7};
+\end{tikzpicture}
+\caption{Thời gian huấn luyện M4 với 81,92 triệu token trên mỗi mô hình.}
+\label{fig:traincost}
+\end{figure}
+
+\subsection{Profiling KV cache}
+Bảng~\ref{tab:kv} cho thấy tốc độ cache thấp hơn nhẹ ở ngữ cảnh 128 và 512; tại 1024 và 2048, cache nhanh hơn không đáng kể, cao nhất 1,022 lần. Đổi lại, bộ nhớ đỉnh tăng 3,4--120,0 MiB. First Token Latency tương tự vì chỉ số này tính cả prefill; lợi ích cache chủ yếu nằm ở các bước sinh tiếp theo.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.0018cm,y=0.10cm]
+\draw[->] (0,0)--(2250,0) node[right,font=\scriptsize]{Ngữ cảnh (token)};
+\draw[->] (0,0)--(0,68) node[above,font=\scriptsize]{Token/s};
+\foreach \y in {0,20,40,60}{\draw[gray!25] (0,\y)--(2100,\y);\node[left,font=\scriptsize] at (0,\y){\y};}
+\draw[thick,blue] plot coordinates {(128,59.17)(512,59.65)(1024,61.14)(2048,29.78)};
+\draw[thick,red,dashed] plot coordinates {(128,60.85)(512,60.73)(1024,61.03)(2048,29.13)};
+\foreach \x/\lab in {128/128,512/512,1024/1024,2048/2048}{\node[below,font=\scriptsize] at (\x,0){\lab};}
+\node[blue,font=\scriptsize,anchor=west] at (1250,57){Có cache};
+\node[red,font=\scriptsize,anchor=west] at (1250,50){Không cache};
+\end{tikzpicture}
+\caption{Thông lượng giải mã M3 theo ngữ cảnh; hai đường gần nhau trong phép đo hiện tại.}
+\label{fig:kv-speed}
+\end{figure}
+
+\begin{table*}[t]
+\caption{Profiling M3 KV cache trên Tesla T4, FP16, sinh 64 token. $R$ là tỷ lệ thông lượng cache/không cache.}
+\label{tab:kv}\centering\scriptsize
+\begin{tabular}{rrrrrrr}\toprule
+Ngữ cảnh & Cache token/s & Không cache token/s & $R$ & First token ms (C/NC) & Next token ms (C/NC) & VRAM tăng MiB\\\midrule
+128 & 59,17 & 60,85 & 0,972 & 17,11 / 16,23 & 16,90 / 16,43 & 3,4\\
+512 & 59,65 & 60,73 & 0,982 & 17,09 / 16,25 & 16,77 / 16,47 & 20,7\\
+1024 & 61,14 & 61,03 & 1,002 & 16,63 / 16,97 & 16,36 / 16,39 & 61,0\\
+2048 & 29,78 & 29,13 & 1,022 & 33,95 / 34,63 & 33,58 / 34,33 & 120,0\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Ở cài đặt hiện tại, mỗi bước giải mã nối tensor mới vào tensor cache cũ; benchmark chỉ có một yêu cầu nên chi phí cấp phát, sao chép bộ nhớ và gọi kernel có thể lấn át lượng tính toán tiết kiệm được. Kết quả là đặc điểm của đường triển khai này, không phủ định lợi ích KV cache nói chung. Cache cấp phát trước, kernel gộp, chuỗi sinh dài hơn hoặc phục vụ theo batch cần được đo riêng.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.0018cm,y=0.038cm]
+\draw[->] (0,0)--(2350,0) node[right,font=\scriptsize]{Ngữ cảnh (token)};
+\draw[->] (0,0)--(0,110) node[above,font=\scriptsize]{Exact-match (\%)};
+\foreach \y in {0,20,40,60,80,100}{\draw[gray!25] (0,\y)--(2200,\y);\node[left,font=\scriptsize] at (0,\y){\y};}
+\foreach \x/\lab in {128/128,512/512,1024/1024,2040/2040}{\node[below,font=\scriptsize] at (\x,0){\lab};}
+\draw[thick,red] (128,0)--(512,0)--(1024,0)--(2040,0);
+\draw[thick,blue] plot coordinates {(128,100)(512,100)(1024,100)(2040,98.33)};
+\node[red,font=\scriptsize] at (1550,8){M5 zero-shot};
+\node[blue,font=\scriptsize] at (1550,89){M9 sau curriculum};
+\end{tikzpicture}
+\caption{Exact-match NIAH theo độ dài ngữ cảnh: M5 đạt 0\%; M9 đạt 100\% đến 1024 và 98,33\% ở 2040.}
+\label{fig:niah}
+\end{figure}
+
+\subsection{Mở rộng ngữ cảnh và truy xuất NIAH}
+Chỉ tăng cửa sổ vị trí từ 1024 lên 2048 không tạo ra năng lực truy xuất: M5 đạt 0/240 trên benchmark key giữ lại. Sau curriculum fine-tuning, M9 đạt 239/240 (99,58\%). Theo ngữ cảnh, M9 đạt 60/60 ở 128, 512, 1024 và 59/60 ở 2040. Hình~\ref{fig:niah} cho thấy khác biệt giữa khả năng biểu diễn vị trí dài và khả năng học truy xuất trong tác vụ này.
+
+\begin{table}[t]
+\caption{Exact-match sinh tự do M9 theo vị trí needle. Mỗi ô có 20 mẫu; M5 zero-shot đạt 0/20 mọi ô.}
+\label{tab:niah}\centering\scriptsize
+\begin{tabular}{lrrrr}\toprule
+Ngữ cảnh & 10\% & 50\% & 90\% & Tổng\\\midrule
+128 & 20/20 & 20/20 & 20/20 & 60/60\\
+512 & 20/20 & 20/20 & 20/20 & 60/60\\
+1024 & 20/20 & 20/20 & 20/20 & 60/60\\
+2040 & 19/20 & 20/20 & 20/20 & 59/60\\\midrule
+Tất cả & 79/80 & 80/80 & 80/80 & 239/240\\\bottomrule
+\end{tabular}
+\end{table}
+
+Để diễn giải điểm 0/240 của M5, Bảng~\ref{tab:errors} trích năm trường hợp từ benchmark zero-shot. Mô hình tiếp tục câu chuyện đã học thay vì sinh mã, cho thấy lỗi chính là không thực hiện được hành vi truy xuất/định dạng trên tập thử, chứ không đơn thuần là sai một chữ số. Ngược lại, lỗi duy nhất của M9 là một thay thế chữ số ở ngữ cảnh dài nhất và vị trí đầu; key vẫn được nhắm tới nhưng một chữ số bị chép sai. Các ví dụ này mô tả đầu ra quan sát được; nguyên nhân nội tại như cạnh tranh giữa prior ngôn ngữ và tín hiệu needle chỉ là giả thuyết.
+\begin{table*}[t]
+\caption{Ví dụ lỗi sinh tự do. M5 zero-shot thất bại với cả schema; M9 chỉ sai một chữ số trong 240 mẫu.}
+\label{tab:errors}\centering\scriptsize
+\begin{tabular}{rl>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}p{2.8cm}}\toprule
+Mô hình & Ctx/vị trí & Kỳ vọng & Sinh ra & Phân loại\\\midrule
+M5 & 128 / 10\% & KEY00 $\to$ 1237 & ``We found the treasure map! We are...'' & Tiếp tục TinyStories; không trả lời mã\\
+M5 & 512 / 50\% & KEY00 $\to$ 1237 & ``We found the treasure map ever we...'' & Tiếp tục văn bản; không có đáp án parse được\\
+M5 & 1024 / 90\% & KEY00 $\to$ 1237 & ``We found the treasure map! We need...'' & Bỏ qua truy vấn cuối trong đầu ra\\
+M5 & 2048 / 10\% & KEY03 $\to$ 4994 & ``We found the treasure chest in the...'' & Nội dung truyện thay cho mã\\
+M9 & 2040 / 10\% & 3779 & 3799 & Sai chữ số thứ ba; còn đúng định dạng bốn chữ số\\\bottomrule
+\end{tabular}
+\end{table*}
+
+Đây là kết quả truy xuất sau khi mô hình được huấn luyện trên schema đáp án của tác vụ, không chứng minh hỏi đáp tổng quát, suy luận nhiều bước hay truy xuất tài liệu tự nhiên. Haystack tổng hợp có một needle và định dạng đầu ra chặt; vì vậy chỉ diễn giải exact-match trong protocol NIAH này.
+
+\subsection{Lượng tử hóa trọng số INT8}
+Checkpoint FP32 có PPL validation 3,19587; mô hình INT8 sau giải lượng tử đạt 3,19607, tăng tương đối 0,00618\%. Payload trạng thái mô hình giảm từ 300,55 MB xuống 75,54 MB, tương đương 3,98 lần. Bảng~\ref{tab:int8} tóm tắt kết quả; đường đánh giá dùng FP32 sau giải lượng tử nên không thể suy ra tốc độ thực thi số nguyên.
+
+\begin{table}[t]
+\caption{Chất lượng và dung lượng M6 weight-only INT8 PTQ.}
+\label{tab:int8}\centering\scriptsize
+\begin{tabular}{lr}\toprule Chỉ số & Kết quả\\\midrule
+PPL tham chiếu FP32 & 3,19587\\
+PPL INT8 (đã giải lượng tử) & 3,19607\\
+Payload FP32 & 300,55 MB\\
+Payload INT8 và scale & 75,54 MB\\
+Tỷ lệ nén & 3,98 lần\\
+PPL tăng tương đối & 0,00618\%\\\bottomrule
+\end{tabular}
+\end{table}
+
+Dù throughput INT8-dequantized giảm nhẹ trong đường đánh giá này, đó không phải phép đo hiệu năng integer kernel: trọng số được khôi phục FP32 trước forward. Kích thước file checkpoint 75,58 MB gần với payload 75,54 MB; checkpoint FP32 nguồn 840,30 MB bao gồm trạng thái huấn luyện và do đó không so trực tiếp với payload chỉ chứa trạng thái mô hình. Hình~\ref{fig:int8} chỉ so payload cùng phạm vi.
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[x=0.85cm,y=0.012cm]
+\draw[->](0,0)--(4.4,0) node[right,font=\scriptsize]{Định dạng};
+\draw[->](0,0)--(0,340) node[above,font=\scriptsize]{Payload (MB)};
+\foreach \y in {0,100,200,300}{\draw[gray!25](0,\y)--(3.9,\y);\node[left,font=\scriptsize] at (0,\y){\y};}
+\fill[blue!65](0.8,0) rectangle (1.5,300.55);\fill[green!65](2.4,0) rectangle (3.1,75.54);
+\node[below,font=\scriptsize] at (1.15,0){FP32};\node[below,font=\scriptsize] at (2.75,0){INT8+scale};
+\node[above,font=\scriptsize] at (1.15,300.55){300,55};\node[above,font=\scriptsize] at (2.75,75.54){75,54};
+\end{tikzpicture}
+\caption{Payload trạng thái mô hình cùng phạm vi trong phép đo M6.}
+\label{fig:int8}
+\end{figure}
+
+\section{Thảo luận và giới hạn}
+Các thí nghiệm phân biệt bốn yếu tố thường bị gộp làm một: dung lượng tham số tổng, tham số hoạt hóa mỗi token, chiều dài ngữ cảnh đã huấn luyện và khả năng truy xuất theo tác vụ. MoE tăng dung lượng nhưng không cải thiện PPL hoặc thông lượng trong lần chạy được báo cáo. Kéo dài vị trí RoPE chưa đủ cho truy xuất zero-shot; giám sát chuyên biệt làm exact-match tăng mạnh. INT8 giảm dung lượng lưu trữ nhưng chưa cho thấy tăng tốc phép toán số nguyên.
+
+KV cache đáp ứng mục tiêu cài đặt và profiling ở đủ bốn độ dài ngữ cảnh, nhưng tốc độ hiện đo được gần như ngang với tính lại. Cách nối tensor động có thể sao chép trạng thái cũ nhiều lần. Hướng tiếp theo là so sánh bộ đệm cấp phát trước, nhiều độ dài sinh, batch và mức đồng thời; đồng thời giữ kiểm tra tương đương đầu ra giữa cache và không cache.
+
+NIAH còn giới hạn ở mẫu sinh theo khuôn. Đánh giá tiếp theo cần có văn bản tự nhiên, nhiều needle, distractor với key tương tự, thay đổi định dạng đáp án và bộ tạo dữ liệu độc lập. Kết quả hiện có chủ yếu đáp ứng nhánh nền tảng hệ thống và mở rộng truy xuất tổng hợp. Báo cáo trong repo chưa cung cấp kết quả WikiText-2, MT-Bench, ToxiGen, GSM8K hoặc đánh giá alignment bằng Alpaca/Human-Feedback; do đó bài không đưa ra kết luận về an toàn, làm theo chỉ dẫn hay suy luận rộng.
+
+Các giới hạn khác gồm một họ GPU chính, một lần chạy cho mỗi cấu hình lớn, chưa có khoảng tin cậy qua nhiều seed, ngân sách nhỏ theo tiêu chuẩn mô hình ngôn ngữ hiện nay và chưa có runtime phục vụ tối ưu. PPL được tính trên tập validation TinyStories của dự án, không thay thế bằng benchmark ngữ liệu ngoài.
+
+\subsection{Tái lập và tính toàn vẹn dữ liệu}
+Các chỉ số tokenizer ghi revision TinyStories \texttt{f54c09fd...d7f8c64}, chính sách chọn 20.000 mẫu train và 1.000 mẫu validation theo thứ tự, cùng SHA-256 của tokenizer và mẫu token. M4 ghi seed huấn luyện 42; benchmark dùng seed 314159, Tesla T4, FP16 và ba lần lặp cho tốc độ sinh. M6 dùng seed 20261205, batch 1, context 1024, 20 batch mỗi repeat và ba repeat. M3 ghi seed 42, hai warm-up, năm lần lặp. Báo cáo JSON/CSV và checkpoint trong repo là nguồn số liệu chi tiết; các giá trị trong bài được làm tròn để trình bày. Vì chưa có lặp nhiều seed cho huấn luyện, các khác biệt nhỏ không được xem là có ý nghĩa thống kê.
+
+\section{Kết luận}
+Bài báo xây dựng một hệ thống mô hình ngôn ngữ nhỏ có thể kiểm tra và đánh giá các thành phần kiến trúc cùng suy luận bằng artifact có cấu trúc. Dense 70,02M tham số đạt PPL và tốc độ sinh tốt hơn MoE Top-2 119,20M tổng/72,01M hoạt hóa trong phép đo M4. KV cache chạy tại độ dài 128--2048 nhưng chỉ đạt 0,972--1,022 lần thông lượng so với không cache, trong khi bộ nhớ tăng tối đa 120 MiB. RoPE mở rộng đơn thuần không tạo exact-match NIAH zero-shot; curriculum giúp M9 đạt 239/240, trong đó 59/60 ở độ dài 2040. INT8 weight-only giảm payload 3,98 lần với mức tăng PPL tương đối 0,00618\%, nhưng chưa chứng minh thực thi native INT8.
+
+Kết quả đáp ứng mục tiêu nền tảng về tokenizer, decoder-only Transformer và profiling cache, đồng thời bổ sung các thí nghiệm Dense/MoE, ngữ cảnh dài, NIAH và PTQ. Các kết luận về truy xuất chỉ giới hạn trong tác vụ tổng hợp; cần tối ưu cache, lặp lại thí nghiệm có kiểm soát và bổ sung benchmark độc lập trước khi khẳng định năng lực rộng hơn.
+
+\clearpage
+\balance
+\begin{thebibliography}{00}
+\bibitem{vaswani2017attention} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017.
+\bibitem{brown2020language} T. B. Brown \emph{et al.}, ``Language models are few-shot learners,'' in \emph{Advances in Neural Information Processing Systems}, vol. 33, pp. 1877--1901, 2020.
+\bibitem{sennrich2016subword} R. Sennrich, B. Haddow, and A. Birch, ``Neural machine translation of rare words with subword units,'' in \emph{Proc. 54th Annual Meeting of the Association for Computational Linguistics}, 2016, pp. 1715--1725.
+\bibitem{su2021roformer} J. Su \emph{et al.}, ``RoFormer: Enhanced transformer with rotary position embedding,'' arXiv:2104.09864, 2021.
+\bibitem{eldan2024tinystories} R. Eldan and Y. Li, ``TinyStories: How small can language models be and still speak coherent English?'' in \emph{Proc. International Conference on Learning Representations}, 2024.
+\bibitem{shazeer2017moe} N. Shazeer \emph{et al.}, ``Outrageously large neural networks: The sparsely-gated mixture-of-experts layer,'' in \emph{Proc. International Conference on Learning Representations}, 2017.
+\bibitem{fedus2022switch} W. Fedus, B. Zoph, and N. Shazeer, ``Switch transformers: Scaling to trillion parameter models with simple and efficient sparsity,'' \emph{J. Mach. Learn. Res.}, vol. 23, no. 120, pp. 1--39, 2022.
+\bibitem{pope2023inference} R. Pope \emph{et al.}, ``Efficiently scaling transformer inference,'' arXiv:2211.05102, 2023.
+\bibitem{liu2024lost} N. F. Liu \emph{et al.}, ``Lost in the middle: How language models use long contexts,'' \emph{Trans. Assoc. Comput. Linguistics}, vol. 12, pp. 157--173, 2024.
+\end{thebibliography}
+\end{document}
