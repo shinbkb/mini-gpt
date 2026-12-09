@@ -46,15 +46,15 @@
   "fp32": {
     "validation_loss": 1.1618596831957497,
     "validation_perplexity": 3.1958710609133645,
-    "validation_tokens_per_second": 18884.728516190247,
-    "measurement_seconds_median": 1.0844741550000094,
+    "validation_tokens_per_second": 19010.719668624817,
+    "measurement_seconds_median": 1.077286939000004,
     "peak_vram_bytes": 371937792
   },
   "int8_dequantized": {
     "validation_loss": 1.1619214395682016,
     "validation_perplexity": 3.1960684324113213,
-    "validation_tokens_per_second": 18595.636654258877,
-    "measurement_seconds_median": 1.1013336289999813,
+    "validation_tokens_per_second": 18945.458306760607,
+    "measurement_seconds_median": 1.08099786599999,
     "peak_vram_bytes": 371937792
   },
   "ppl_relative_change_percent": 0.0061758279415827354

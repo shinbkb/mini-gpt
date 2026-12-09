@@ -1,0 +1,64 @@
+\relax 
+\citation{vaswani2017attention,brown2020language}
+\citation{vaswani2017attention}
+\citation{brown2020language}
+\citation{sennrich2016subword}
+\citation{su2021roformer}
+\citation{shazeer2017moe,fedus2022switch}
+\citation{pope2023inference}
+\citation{liu2024lost}
+\@writefile{toc}{\contentsline {section}{\numberline {I}Introduction}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {II}Related Work}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {III}Methodology}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-A}}Tokenizer and Data Pipeline}{1}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-B}}Decoder-Only Transformer}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-C}}Top-2 Mixture-of-Experts}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-D}}KV Cache and Decoding}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {III-E}}RoPE Extension, NIAH, and Quantization}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {IV}Experimental Setup}{2}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-A}}Data and Hardware}{2}{}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces Implemented Dense M2 decoder architecture. The top row shows the complete model path; the lower row expands a pre-normalized block and marks both residual connections and the optional KV-cache path.}}{3}{}\protected@file@percent }
+\newlabel{fig:dense-architecture}{{1}{3}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {IV-B}}Metrics and Reproducibility}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {V}Results}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-A}}Tokenizer Throughput}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-B}}Dense versus MoE}{3}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-C}}KV-Cache Profile}{3}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {I}{\ignorespaces Dense and MoE-4 Top-2 checkpoint results on Tesla T4, FP16, context length 1,024.}}{4}{}\protected@file@percent }
+\newlabel{tab:moe}{{I}{4}}
+\@writefile{lot}{\contentsline {table}{\numberline {II}{\ignorespaces Training cost at step 10,000.}}{4}{}\protected@file@percent }
+\newlabel{tab:training}{{II}{4}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Expert routing distribution from the saved MoE benchmark artifact.}}{4}{}\protected@file@percent }
+\newlabel{fig:moe-routing}{{2}{4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-D}}Long-Context Retrieval}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {III}{\ignorespaces Final M3 KV-cache profile on Tesla T4, FP16, with 256 generated tokens. $R$ is cache/no-cache throughput; TPOT is cache/no-cache ms/token.}}{4}{}\protected@file@percent }
+\newlabel{tab:kv}{{III}{4}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Decode throughput for manual attention and SDPA, each with cache enabled and disabled. Colors and legend distinguish all four conditions; values are medians from seven measured repeats.}}{4}{}\protected@file@percent }
+\newlabel{fig:kv-throughput}{{3}{4}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {\mbox  {V-E}}Native CUDA INT8 Linear Inference}{4}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VI}Discussion}{4}{}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {IV}{\ignorespaces NIAH exact match before/after curriculum; each cell has 20 cases.}}{5}{}\protected@file@percent }
+\newlabel{tab:niah}{{IV}{5}}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces NIAH exact-match accuracy before and after curriculum fine-tuning by context and needle position.}}{5}{}\protected@file@percent }
+\newlabel{fig:niah-curve}{{4}{5}}
+\@writefile{lot}{\contentsline {table}{\numberline {V}{\ignorespaces Native INT8 Linear quality, storage, and measured validation performance.}}{5}{}\protected@file@percent }
+\newlabel{tab:int8}{{V}{5}}
+\@writefile{lot}{\contentsline {table}{\numberline {VI}{\ignorespaces SDPA decode throughput on Tesla T4, FP32 reference and native INT8 Linear hybrid. Each run generates 32 tokens after one warm-up; values are tokens/s.}}{5}{}\protected@file@percent }
+\newlabel{tab:int8decode}{{VI}{5}}
+\@writefile{toc}{\contentsline {section}{\numberline {VII}Ethics and Limitations}{5}{}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {VIII}Conclusion}{5}{}\protected@file@percent }
+\bibcite{vaswani2017attention}{1}
+\bibcite{brown2020language}{2}
+\bibcite{sennrich2016subword}{3}
+\bibcite{su2021roformer}{4}
+\bibcite{eldan2024tinystories}{5}
+\bibcite{shazeer2017moe}{6}
+\bibcite{fedus2022switch}{7}
+\bibcite{pope2023inference}{8}
+\bibcite{liu2024lost}{9}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Native INT8 Linear execution path. Embeddings, normalization, attention, softmax, positional encoding, and residual operations remain FP32.}}{6}{}\protected@file@percent }
+\newlabel{fig:int8-path}{{5}{6}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Native INT8 results: resident model storage and decode throughput across tested contexts, precision paths, and KV-cache states.}}{6}{}\protected@file@percent }
+\newlabel{fig:int8-results}{{6}{6}}
+\@writefile{toc}{\contentsline {section}{References}{6}{}\protected@file@percent }
+\gdef \@abspage@last{6}

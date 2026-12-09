@@ -1,14 +1,13 @@
 # MiniGPT-Sys IEEE Conference Paper
 
-`ieee_mini_gpt.tex` is the English-language manuscript. It uses the IEEEtran conference layout (US Letter, two columns, 10 pt) with Times-compatible text and math fonts. The tables use `booktabs`. The Dense Transformer architecture diagram and the KV-cache, MoE routing, and NIAH figures are embedded as PDF vector artwork in `figures/` to preserve typography and avoid SVG conversion during compilation. The M3 figure and results use the Dense M2 checkpoint, FP16/Tesla T4, contexts 128/512/768/1536, 256 generated tokens, one warm-up, and seven measured repeats (median); manual attention and SDPA are each compared with cache on/off.
+`ieee_mini_gpt.tex` is the English manuscript using the IEEEtran conference layout. The model architecture, KV-cache throughput chart (with a two-row legend to prevent label collisions), and native INT8 execution and result figures are drawn directly in TikZ. The MoE routing and NIAH figures are PDF vector artwork in `figures/`. The native INT8 source measurements are included at `results/benchmark_int8_native_cuda.json` for provenance.
 
-## Compile
+## Compile in Overleaf
 
-Requires TeX Live with `IEEEtran`, `newtxtext`, `newtxmath`, and `graphicx`. All report figures are PDF vector files, so no SVG converter or shell escape is needed. Compile from this directory:
+Upload `ieee_mini_gpt_submission.zip`, then set `ieee_mini_gpt.tex` as the Main document and choose XeLaTeX as the compiler. The manuscript also builds locally with Tectonic:
 
 ```bash
-xelatex -interaction=nonstopmode -halt-on-error ieee_mini_gpt.tex
-xelatex -interaction=nonstopmode -halt-on-error ieee_mini_gpt.tex
+tectonic -k -r 2 ieee_mini_gpt.tex
 ```
 
-Run XeLaTeX twice to resolve citations and references. The manuscript is drafted for the requested 6–7 pages; verify the final page count in the target TeX environment. Update the author and affiliation before submission if needed.
+The paper follows IEEE conference two-column formatting. Most result tables and plots use compact single-column layouts so both columns can carry text and results without leaving large float-only gaps. The architecture overview and Dense/MoE comparison table remain full-width where their labels need the space. The current manuscript builds to six pages. Update the author and affiliation before submission if required by the course or venue.

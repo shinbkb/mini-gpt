@@ -23,6 +23,7 @@ MODEL_SPECS = {
     "Dense Long-Context · M5 (2048)": {"path": os.environ.get("MINIGPT_LONG_CONTEXT_CHECKPOINT", ROOT / "runs/long_context/best.zip"), "kind": "model"},
     "Dense NIAH Curriculum · M9": {"path": os.environ.get("MINIGPT_NIAH_CHECKPOINT", ROOT / "runs/niah_curriculum_20261207_022834/tier3_long/best.zip"), "kind": "model"},
     "Dense INT8 weight-only · M6 (dequantized inference)": {"path": os.environ.get("MINIGPT_INT8_CHECKPOINT", ROOT / "reports/benchmark_int8.int8.zip"), "kind": "int8"},
+    "Dense INT8 Native · M6 (CUDA hybrid)": {"path": os.environ.get("MINIGPT_NATIVE_INT8_CHECKPOINT", ROOT / "reports/benchmark_int8_native_cuda.zip"), "kind": "native_int8"},
 }
 MODEL_NAMES = list(MODEL_SPECS)
 _LOCK = threading.RLock()
@@ -67,7 +68,14 @@ def _load_model(name: str, precision: str) -> tuple[GPT, GPTConfig, torch.device
     if not path.is_file():
         raise FileNotFoundError(f"Thiếu checkpoint: {path}. Tải output Kaggle về hoặc đặt biến MINIGPT_*_CHECKPOINT trỏ tới file đó.")
     device = _device()
-    actual_precision = _precision_name(precision, device)
+    if spec["kind"] == "native_int8":
+        if device.type != "cuda":
+            raise RuntimeError("INT8 Native cần GPU CUDA hỗ trợ torch._int_mm; chọn checkpoint Dense/FP32 để chạy trên CPU.")
+        if not hasattr(torch, "_int_mm"):
+            raise RuntimeError("PyTorch hiện tại không hỗ trợ torch._int_mm; cần bản PyTorch CUDA có INT8 GEMM.")
+        actual_precision = "INT8 Linear · non-Linear FP32"
+    else:
+        actual_precision = _precision_name(precision, device)
     cache_key = (name, str(path.resolve()), f"{device}:{actual_precision}")
     if _ACTIVE_MODEL is not None and _ACTIVE_MODEL_KEY == cache_key:
         assert _ACTIVE_CONFIG is not None
@@ -84,7 +92,28 @@ def _load_model(name: str, precision: str) -> tuple[GPT, GPTConfig, torch.device
 
     # Local project checkpoints are trusted. weights_only=False is required by their metadata.
     raw = torch.load(path, map_location="cpu", weights_only=False, mmap=True)
-    if spec["kind"] == "int8":
+    if spec["kind"] == "native_int8":
+        if raw.get("format") != "mini-gpt-native-int8-linear-cuda-v1":
+            raise ValueError("Định dạng checkpoint INT8 Native không được hỗ trợ.")
+        from src.models.native_int8 import replace_linear_layers
+        config_data = raw["model_config"]
+        model = GPT(GPTConfig(**config_data))
+        original_parameter_count = model.parameter_count()
+        replaced = replace_linear_layers(model)
+        if replaced != 49:
+            raise ValueError(f"Checkpoint M6 cần 49 lớp Linear INT8; tìm thấy {replaced}.")
+        model.load_state_dict(raw["state_dict"], strict=True)
+        # Quantized Linear weights are buffers, so parameter_count() alone would
+        # omit their 8-bit weights from the model's conceptual parameter count.
+        model._display_parameter_count = original_parameter_count
+        model.to(device=device).eval()  # Keep non-Linear operators in FP32.
+        del raw
+        _ACTIVE_MODEL, _ACTIVE_CONFIG, _ACTIVE_MODEL_KEY = model, model.config, cache_key
+        gc.collect()
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return model, model.config, device, actual_precision
+    elif spec["kind"] == "int8":
         if raw.get("format") != "mini-gpt-int8-weight-only-v1":
             raise ValueError("Định dạng checkpoint INT8 không được hỗ trợ.")
         from experiments.benchmark_int8 import dequantize_state
@@ -138,14 +167,21 @@ def generate_text(name: str, prompt: str, max_new_tokens: int, temperature: floa
                                temperature=temperature, top_k=top_k, use_cache=use_cache,
                                seed=seed, device=device)
         decoded = tokenizer.decode(output_ids, skip_special_tokens=True)
+        displayed_parameters = getattr(model, "_display_parameter_count", model.parameter_count())
+        displayed_active_parameters = (
+            displayed_parameters if MODEL_SPECS[name]["kind"] == "native_int8"
+            else model.activated_parameter_count()
+        )
         info = (
             f"**Checkpoint:** `{name}`  \n**Kiến trúc:** {config.model_type.upper()} · "
-            f"**Tham số:** {model.parameter_count():,} (active {model.activated_parameter_count():,})  \n"
+            f"**Tham số:** {displayed_parameters:,} (active {displayed_active_parameters:,})  \n"
             f"**Context tối đa:** {max_context:,} token · **Thiết bị:** {device} · "
             f"**Precision:** {actual_precision} · **KV Cache:** {'bật' if use_cache else 'tắt'}"
         )
         if MODEL_SPECS[name]["kind"] == "int8":
             info += "  \n*Trọng số được giải lượng tử khi nạp; inference chưa dùng native INT8.*"
+        elif MODEL_SPECS[name]["kind"] == "native_int8":
+            info += "  \n*CUDA INT8 GEMM được dùng trong 49 lớp Linear; embedding, attention và các phép toán còn lại chạy FP32.*"
         return decoded, info
 
 

@@ -1,15 +1,22 @@
-% Compile from this directory with XeLaTeX and shell escape for SVG conversion.
+% Compile from this directory with XeLaTeX; figures are PDF or native TikZ.
 \documentclass[conference]{IEEEtran}
 \IEEEoverridecommandlockouts
 \usepackage{newtxtext,newtxmath}
 \usepackage{cite}
-\usepackage{amsmath,amssymb}
+\usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{url}
 \usepackage{balance}
 \usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
 \pagestyle{plain}
+% Keep full-width figure-only pages top-aligned instead of vertically centered.
+\makeatletter
+\setlength{\@dblfptop}{0pt}
+\setlength{\@dblfpbot}{0pt plus 1fil}
+\makeatother
 
 \title{MiniGPT-Sys: Building and Evaluating a Decoder-Only Transformer with KV Caching, Mixture-of-Experts, and Long-Context Retrieval}
 \author{\IEEEauthorblockN{Khac Binh}\IEEEauthorblockA{Student Research Project}}
@@ -19,17 +26,17 @@
 \thispagestyle{plain}
 
 \begin{abstract}
-MiniGPT-Sys is a compact decoder-only language-modeling system used to study practical tradeoffs among model capacity, decoding, context length, and compression. Its contribution is a unified, controlled evaluation that distinguishes stored MoE capacity from active parameters, KV-cache reuse from measured decode cost, and positional extension from task-specific retrieval learning. With 81.92 million training-token presentations, Dense reaches validation perplexity (PPL) 3.083 and generation throughput of 65.0 tokens/s, while MoE reaches 3.127 and 33.9 tokens/s. In the final FP16 KV-cache benchmark, SDPA cache/no-cache throughput ratios are 0.984, 0.965, 0.986, and 1.542 at contexts 128, 512, 768, and 1,536; at context 1,536, TPOT falls from 28.47 to 18.46 ms/token. RoPE extension alone obtains 0/240 synthetic NIAH exact matches; curriculum fine-tuning reaches 239/240, including 59/60 at 2,040 tokens. Weight-only INT8 reduces model-state payload 3.98-fold with a 0.00618\% relative PPL increase; native INT8 speed is not measured. These results are limited to a small model and synthetic retrieval.
+MiniGPT-Sys is a compact decoder-only language-modeling system used to study practical tradeoffs among model capacity, decoding, context length, and compression. Its contribution is a unified, controlled evaluation that distinguishes stored MoE capacity from active parameters, KV-cache reuse from measured decode cost, and positional extension from task-specific retrieval learning. With 81.92 million training-token presentations, Dense reaches validation perplexity (PPL) 3.083 and generation throughput of 65.0 tokens/s, while MoE reaches 3.127 and 33.9 tokens/s. In the final FP16 KV-cache benchmark, SDPA cache/no-cache throughput ratios are 0.984, 0.965, 0.986, and 1.542 at contexts 128, 512, 768, and 1,536; at context 1,536, TPOT falls from 28.47 to 18.46 ms/token. RoPE extension alone obtains 0/240 synthetic NIAH exact matches; curriculum fine-tuning reaches 239/240, including 59/60 at 2,040 tokens. A native CUDA INT8 Linear path replaces 49 layers; hybrid model storage falls from 280.07 MB to 90.87 MB (3.08$\times$), while validation PPL changes by only 0.0128\%. Decode throughput varies with context and cache state, so the results do not imply a universal speedup. These results are limited to a small model and synthetic retrieval.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Decoder-only Transformer, byte-level BPE, KV cache, mixture of experts, long-context retrieval, NIAH, INT8 PTQ
+Decoder-only Transformer, byte-level BPE, KV cache, mixture of experts, long-context retrieval, NIAH, native INT8 inference
 \end{IEEEkeywords}
 
 \section{Introduction}
 Autoregressive language models predict the next token conditioned on the preceding sequence. Decoder-only Transformers make training over those sequences parallel, but generation remains sequential token by token \cite{vaswani2017attention,brown2020language}. System performance depends on more than parameter count: tokenization determines sequence length; attention may recompute historical state; sparse experts increase stored capacity while adding routing work; and a larger positional window does not guarantee that a model can retrieve information from that window.
 
-MiniGPT-Sys implements these components in a codebase where model blocks, data handling, training, inference, and benchmarks are directly inspectable. This study asks four questions: (1) how do Dense and MoE models compare when trained with the same data and token budget; (2) what latency, throughput, and memory tradeoffs appear with and without a KV cache at increasing prompt lengths; (3) does RoPE context extension alone produce retrieval ability, or is task-specific supervision needed; and (4) how much model-state storage can weight-only INT8 PTQ remove while preserving validation PPL?
+MiniGPT-Sys implements these components in a codebase where model blocks, data handling, training, inference, and benchmarks are directly inspectable. This study asks four questions: (1) how do Dense and MoE models compare when trained with the same data and token budget; (2) what latency, throughput, and memory tradeoffs appear with and without a KV cache at increasing prompt lengths; (3) does RoPE context extension alone produce retrieval ability, or is task-specific supervision needed; and (4) what storage, quality, and decode-throughput tradeoffs result from native INT8 matrix multiplication in Linear layers?
 
 The contributions are an end-to-end byte-level BPE and decoder-only model implementation; a controlled Dense/MoE comparison that separates total from estimated active parameters; paired KV-cache profiling at four context lengths; and a separation of positional extension from synthetic retrieval fine-tuning. The experiments are intended to make implementation tradeoffs measurable at small scale, not to compete with larger pretrained systems.
 
@@ -48,8 +55,46 @@ The project uses TinyStories. The tokenizer is trained on the training split onl
 The main model has 12 pre-normalized decoder blocks, hidden dimension 640, 10 attention heads of dimension 64, a 2,944-wide Dense GELU feed-forward network, an 8,000-token vocabulary, and a base context of 1,024 tokens. Each block applies RMSNorm, causal multi-head self-attention, a residual connection, a second RMSNorm, a feed-forward sublayer, and another residual connection. RoPE is applied to queries and keys. Attention uses PyTorch scaled-dot-product attention with a causal mask. Token embeddings are tied to the language-model output head to avoid storing a duplicate matrix. Fig.~\ref{fig:dense-architecture} summarizes the implemented Dense path and expands one pre-normalized block.
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.96\textwidth]{figures/dense_transformer_architecture.pdf}
-\caption{Implemented Dense M2 decoder architecture. The expanded block shows pre-normalized causal attention and feed-forward sublayers with residual paths; the KV cache is used during autoregressive inference.}
+\begin{tikzpicture}[font=\small,>=Stealth,
+  box/.style={draw,rounded corners=2pt,fill=blue!5,minimum height=0.72cm,align=center,inner sep=4pt},
+  sub/.style={draw,rounded corners=2pt,fill=green!6,minimum height=0.78cm,align=center,inner sep=4pt},
+  add/.style={draw,circle,minimum size=0.45cm,inner sep=0pt,fill=white}]
+% End-to-end model path
+\node[box,text width=1.8cm] (ids) at (0,3.15) {Token IDs\\$V=8{,}000$};
+\node[box,text width=2.0cm] (emb) at (2.55,3.15) {Token embedding\\$d_{model}=640$};
+\node[box,text width=2.7cm,minimum height=0.9cm] (blocks) at (5.8,3.15) {12 pre-normalized\\Dense decoder blocks};
+\node[box,text width=1.8cm] (norm) at (8.85,3.15) {Final RMSNorm\\$d=640$};
+\node[box,text width=1.8cm,fill=yellow!15] (head) at (11.4,3.15) {LM head\\$8{,}000$ logits};
+\draw[->,thick] (ids)--(emb);
+\draw[->,thick] (emb)--(blocks);
+\draw[->,thick] (blocks)--(norm);
+\draw[->,thick] (norm)--(head);
+\draw[->,dashed,gray] (head.south) -- ++(0,-0.45) -| (emb.south)
+  node[pos=0.27,below,font=\scriptsize,fill=white,inner sep=1pt]{tied embedding/output weights};
+
+% One expanded block
+\node[font=\bfseries] at (0,1.72) [anchor=west] {One decoder block};
+\node[box,text width=1.45cm] (x) at (1.35,0.85) {Input $x$};
+\node[box,text width=1.45cm] (r1) at (3.25,0.85) {RMSNorm};
+\node[sub,text width=2.35cm] (attn) at (5.85,0.85) {Causal self-attention\\10 heads, $d_h=64$, RoPE};
+\node[add] (a1) at (7.75,0.85) {$+$};
+\node[box,text width=1.45cm] (r2) at (9.45,0.85) {RMSNorm};
+\node[sub,text width=2.25cm] (ffn) at (11.95,0.85) {Dense GELU FFN\\$640\to2{,}944\to640$};
+\node[add] (a2) at (14.05,0.85) {$+$};
+\draw[->,thick] (x)--(r1);
+\draw[->,thick] (r1)--(attn);
+\draw[->,thick] (attn)--(a1);
+\draw[->,thick] (a1)--(r2);
+\draw[->,thick] (r2)--(ffn);
+\draw[->,thick] (ffn)--(a2);
+\draw[->,gray] (x.south) -- ++(0,-0.42) -| (a1.south);
+\draw[->,gray] (a1.south) -- ++(0,-0.42) -| (a2.south);
+
+% Decode/cache note
+\node[draw,rounded corners=3pt,fill=gray!7,text width=13.1cm,minimum height=0.55cm,align=center]
+  at (7.0,-0.9) {Autoregressive inference: prefill the prompt once; decode one new token per step. Optional preallocated per-layer KV cache reuses prior keys and values.};
+\end{tikzpicture}
+\caption{Implemented Dense M2 decoder architecture. The top row shows the complete model path; the lower row expands a pre-normalized block and marks both residual connections and the optional KV-cache path.}
 \label{fig:dense-architecture}
 \end{figure*}
 
@@ -68,13 +113,13 @@ The theoretical K/V payload is approximately $2LBHTd_hb$, for $L$ layers and $b$
 \subsection{RoPE Extension, NIAH, and Quantization}
 The long-context configuration continues Dense training from a 1,024-token base window to 2,048 tokens using linear RoPE interpolation with factor 2. It initializes model weights from the Dense checkpoint and starts a new optimizer state. The NIAH task places a key and four-digit code in a synthetic haystack and appends a query at the end of the prompt. Greedy generation is scored as correct only when the continuation is exactly the target four-digit answer, followed by EOS or whitespace. Benchmark keys are held apart from the training/validation key sets. Retrieval fine-tuning uses a curriculum of short, medium, and long contexts; the final tier is evaluated at 2,040 tokens.
 
-Post-training quantization uses symmetric per-output-row INT8 for matrix weights. For row $i$, the scale is $s_i=\max_j|w_{ij}|/127$ and the quantized value is $q_{ij}=\mathrm{clip}(\mathrm{round}(w_{ij}/s_i),-127,127)$. Vectors remain FP32 and activations are not quantized. The quality evaluation dequantizes the quantized weights to FP32 before the forward pass; it measures quantization error and payload size, not integer-kernel performance.
+The native INT8 path replaces 49 model Linear layers. Each activation token row is dynamically quantized, weights use per-output-channel INT8 scales, and CUDA \texttt{torch.\_int\_mm} performs INT8 matrix multiplication with INT32 accumulation. Linear outputs are dequantized to FP32 so the existing model graph can continue. Embeddings, RMSNorm, RoPE, attention, softmax, and residual operations remain FP32; this is a hybrid native-INT8 path, not an all-INT8 model or TensorRT engine.
 
 \section{Experimental Setup}
 \subsection{Data and Hardware}
 Dense and MoE use the same tokenizer, train/validation split, and base context. Their training configurations specify 10,000 steps, micro-batch size 4, gradient accumulation 2, and sequence length 1,024 for each model. Checkpoint comparison uses FP16 on a Tesla T4 at context 1,024, batch size 8, 40 validation batches, and three generation repeats. The recorded environment is Python 3.13.16, PyTorch 2.11.0+cu130, and CUDA build 13.0.
 
-The final KV-cache benchmark uses the Dense M2 checkpoint in FP16 on a Tesla T4, with one warm-up, seven measured repeats, and 256 generated tokens at contexts 128, 512, 768, and 1,536. Its 2×2 design compares manual attention and SDPA with cache enabled and disabled, and reports medians for each condition. The INT8 evaluation uses batch size 1, context 1,024, 20 validation batches per repeat, and three repeats. NIAH compares 240 task-unsupervised examples with 240 curriculum-fine-tuned examples across four context lengths, three needle positions, and 20 examples per cell.
+The final KV-cache benchmark uses the Dense M2 checkpoint in FP16 on a Tesla T4, with one warm-up, seven measured repeats, and 256 generated tokens at contexts 128, 512, 768, and 1,536. Its 2×2 design compares manual attention and SDPA with cache enabled and disabled, and reports medians for each condition. The native INT8 evaluation uses batch size 1, context 1,024, 20 validation batches per repeat, and three repeats. Decode profiling uses SDPA, 32 generated tokens, one warm-up, three measured repeats, and contexts 128, 512, and 1,024; the same protocol is applied to the FP32 reference and hybrid INT8 path. NIAH compares 240 task-unsupervised examples with 240 curriculum-fine-tuned examples across four context lengths, three needle positions, and 20 examples per cell.
 
 \subsection{Metrics and Reproducibility}
 Validation perplexity is $\exp(\ell)$, where $\ell$ is mean next-token cross-entropy. Generation throughput is generated tokens divided by decode time. The cache ratio is $R=\mathrm{TPS}_{cache}/\mathrm{TPS}_{no-cache}$. NIAH is evaluated by exact match, and relative INT8 PPL change is measured against the FP32 reference. Experiment artifacts record hardware, precision, seed, repeats, and evaluation settings. Large training runs were not repeated across multiple seeds, so small differences should not be treated as statistically significant.
@@ -120,31 +165,62 @@ The repository's routing-distribution chart is included in Fig.~\ref{fig:moe-rou
 
 \subsection{KV-Cache Profile}
 Table~\ref{tab:kv} reports the final paired cache/no-cache measurements. Under SDPA, throughput is near parity at contexts 128--768 (ratios 0.984, 0.965, and 0.986). At context 1,536, cache throughput is 1.542 times the uncached throughput, and TPOT falls from 28.47 to 18.46 ms/token. Manual attention yields higher cache ratios at long contexts, but lower absolute throughput than SDPA.
-\begin{table*}[t]
+\begin{table}[t]
 \caption{Final M3 KV-cache profile on Tesla T4, FP16, with 256 generated tokens. $R$ is cache/no-cache throughput; TPOT is cache/no-cache ms/token.}
 \label{tab:kv}\centering\scriptsize
-\resizebox{\textwidth}{!}{%
-\begin{tabular}{rlrrrr}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{rlrrr}
 \toprule
-Context & Backend & Cache tok/s & No-cache tok/s & $R$ & TPOT cache/no-cache \\
+Context & Backend & Cache/no-cache tok/s & $R$ & TPOT cache/no-cache (ms) \\
 \midrule
-128 & MANUAL & 53.99 & 51.01 & 1.058 & 18.52 / 19.60 \\
-128 & SDPA & 59.44 & 60.38 & 0.984 & 16.82 / 16.56 \\
-512 & MANUAL & 54.61 & 47.19 & 1.157 & 18.31 / 21.19 \\
-512 & SDPA & 54.82 & 56.79 & 0.965 & 18.24 / 17.61 \\
-768 & MANUAL & 50.54 & 32.07 & 1.576 & 19.79 / 31.18 \\
-768 & SDPA & 55.80 & 56.57 & 0.986 & 17.92 / 17.68 \\
-1,536 & MANUAL & 50.41 & 10.53 & 4.787 & 19.84 / 94.97 \\
-1,536 & SDPA & 54.17 & 35.12 & 1.542 & 18.46 / 28.47 \\
+128 & MANUAL & 53.99 / 51.01 & 1.058 & 18.52 / 19.60 \\
+128 & SDPA & 59.44 / 60.38 & 0.984 & 16.82 / 16.56 \\
+512 & MANUAL & 54.61 / 47.19 & 1.157 & 18.31 / 21.19 \\
+512 & SDPA & 54.82 / 56.79 & 0.965 & 18.24 / 17.61 \\
+768 & MANUAL & 50.54 / 32.07 & 1.576 & 19.79 / 31.18 \\
+768 & SDPA & 55.80 / 56.57 & 0.986 & 17.92 / 17.68 \\
+1,536 & MANUAL & 50.41 / 10.53 & 4.787 & 19.84 / 94.97 \\
+1,536 & SDPA & 54.17 / 35.12 & 1.542 & 18.46 / 28.47 \\
 \bottomrule
 \end{tabular}}
-\end{table*}
+\end{table}
 Each condition uses one warm-up and seven measured repeats; table values are medians. The measured cache is preallocated per layer, and decoding passes one new token through the network at each step. Peak-memory measurements include temporary allocations and workspaces, so they are preserved in the report artifact rather than treated as pure cache size.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.98\columnwidth]{figures/benchmark_kv.pdf}
-\caption{Decode throughput for manual attention and SDPA, each with cache enabled and disabled.}
+\begin{tikzpicture}[x=0.40cm,y=0.04cm,font=\tiny]
+\draw[->] (0,0)--(14.2,0) node[right]{Prompt context (tokens)};
+\draw[->] (0,0)--(0,72) node[above]{Generated tokens/s};
+\foreach \y in {0,10,20,30,40,50,60,70}{\draw[gray!25] (0,\y)--(13.7,\y);\node[left] at (0,\y){\y};}
+% grouped bars: manual cache/no-cache and SDPA cache/no-cache
+\foreach \x/\lab in {1.6/128,4.8/512,8.0/768,11.2/1536}{\node[below] at (\x,0){\lab};}
+% Context 128
+\fill[blue!70] (0.70,0) rectangle (1.05,53.99);
+\fill[blue!35] (1.08,0) rectangle (1.43,51.01);
+\fill[orange!85] (1.46,0) rectangle (1.81,59.44);
+\fill[orange!45] (1.84,0) rectangle (2.19,60.38);
+% Context 512
+\fill[blue!70] (3.90,0) rectangle (4.25,54.61);
+\fill[blue!35] (4.28,0) rectangle (4.63,47.19);
+\fill[orange!85] (4.66,0) rectangle (5.01,54.82);
+\fill[orange!45] (5.04,0) rectangle (5.39,56.79);
+% Context 768
+\fill[blue!70] (7.10,0) rectangle (7.45,50.54);
+\fill[blue!35] (7.48,0) rectangle (7.83,32.07);
+\fill[orange!85] (7.86,0) rectangle (8.21,55.80);
+\fill[orange!45] (8.24,0) rectangle (8.59,56.57);
+% Context 1536
+\fill[blue!70] (10.30,0) rectangle (10.65,50.41);
+\fill[blue!35] (10.68,0) rectangle (11.03,10.53);
+\fill[orange!85] (11.06,0) rectangle (11.41,54.17);
+\fill[orange!45] (11.44,0) rectangle (11.79,35.12);
+% Two-column, two-row legend: a single row made the labels collide at column width.
+\fill[blue!70] (0.8,84) rectangle (1.2,89); \node[anchor=west,font=\scriptsize] at (1.35,86.5){Manual, cache};
+\fill[orange!85] (7.0,84) rectangle (7.4,89); \node[anchor=west,font=\scriptsize] at (7.55,86.5){SDPA, cache};
+\fill[blue!35] (0.8,75) rectangle (1.2,80); \node[anchor=west,font=\scriptsize] at (1.35,77.5){Manual, no cache};
+\fill[orange!45] (7.0,75) rectangle (7.4,80); \node[anchor=west,font=\scriptsize] at (7.55,77.5){SDPA, no cache};
+\end{tikzpicture}
+\caption{Decode throughput for manual attention and SDPA, each with cache enabled and disabled. Colors and legend distinguish all four conditions; values are medians from seven measured repeats.}
 \label{fig:kv-throughput}
 \end{figure}
 
@@ -163,43 +239,110 @@ The checkpoint continued with RoPE, but without NIAH task-specific fine-tuning, 
 
 The saved NIAH comparison chart is shown in Fig.~\ref{fig:niah-curve}. Error analysis of five task-unsupervised outputs across lengths and positions reveals one repeated failure mode: instead of producing a four-digit code, the model continues TinyStories-style text. The recorded outputs include ``We found the treasure map! We are'' at context 128/position 10\%; ``We found the treasure map ever since'' at 512/10\%; ``We found the treasure map ever we'' at 512/50\%; ``We found the treasure map in the'' at 1,024/10\%; and ``We found the treasure map! We need'' at 1,024/90\%. These are five observed cases of one schema/task-following failure, not five independent error causes. The only fine-tuned-model error is for key \texttt{KEY-ZBWZLZTS}: the expected answer is \texttt{3779}, while generation returns \texttt{3799} at context 2,040 and position 10\%. The answer format is correct, but one digit is copied incorrectly. These examples describe outputs and do not establish an internal mechanism or natural-document retrieval ability.
 
-\begin{figure*}[t]
+\begin{figure}[t]
 \centering
-\includegraphics[width=0.88\textwidth]{figures/benchmark_niah_v3_tables.pdf}
+\begin{tikzpicture}[x=0.95cm,y=0.035cm,font=\tiny]
+\draw[->] (0,0)--(5.8,0) node[right]{Context (tokens)};
+\draw[->] (0,0)--(0,108) node[above]{Exact match (\%)};
+\foreach \y in {0,20,40,60,80,100}{\draw[gray!25] (0,\y)--(5.5,\y);\node[left] at (0,\y){\y};}
+\foreach \x/\lab in {0.8/128,2.1/512,3.4/1024,4.7/2040}{\node[below] at (\x,0){\lab};}
+\draw[black,dashed,thick] (0.8,0)--(2.1,0)--(3.4,0)--(4.7,0);
+\draw[blue!70!black,thick,mark=*,mark size=1pt] (0.8,100)--(2.1,100)--(3.4,100)--(4.7,95);
+\draw[red!75!black,thick,mark=*,mark size=1pt] (0.8,100)--(2.1,100)--(3.4,100)--(4.7,100);
+\draw[green!50!black,thick,mark=*,mark size=1pt] (0.8,100)--(2.1,100)--(3.4,100)--(4.7,100);
+\draw[black,dashed,thick] (0.55,116)--(0.9,116);\node[anchor=west] at (1.0,116){Before curriculum};
+\draw[blue!70!black,thick] (2.75,116)--(3.1,116);\node[anchor=west] at (3.2,116){After, needle 10\%};
+\draw[red!75!black,thick] (0.55,126)--(0.9,126);\node[anchor=west] at (1.0,126){After, needle 50\%};
+\draw[green!50!black,thick] (2.75,126)--(3.1,126);\node[anchor=west] at (3.2,126){After, needle 90\%};
+\end{tikzpicture}
 \caption{NIAH exact-match accuracy before and after curriculum fine-tuning by context and needle position.}
 \label{fig:niah-curve}
-\end{figure*}
+\end{figure}
 
-\subsection{Weight-Only INT8 PTQ}
-The FP32 reference has validation PPL 3.19587; the INT8 payload after dequantization has PPL 3.19607, a relative increase of 0.00618\%. Model-state payload falls from 300.55 MB to 75.54 MB, a 3.98-fold reduction. Measured throughput is 18,885 tokens/s for FP32 and 18,596 tokens/s for the dequantized model, but both forward passes use FP32 weights. These rates are not evidence of native integer-kernel speed. The model-state payload is also not directly comparable with a training checkpoint that includes optimizer state.
+\subsection{Native CUDA INT8 Linear Inference}
+The hybrid path retains validation quality while reducing unique model storage. The 49 replaced Linear layers use actual CUDA INT8 GEMM; other operators remain FP32. Across three validation repeats, PPL changes from 3.19587 to 3.19628 (+0.01281\%). Unique resident model storage decreases from 280.07 MB to 90.87 MB, a 67.55\% reduction (3.08$\times$ smaller). The validation-throughput numbers are reported by the artifact but are not used as the primary decode-speed claim; the decode benchmark below provides the direct cache-on/off comparison.
+
 \begin{table}[t]
-\caption{Quality and storage for weight-only INT8.}
+\caption{Native INT8 Linear quality, storage, and measured validation performance.}
 \label{tab:int8}\centering\scriptsize
-\begin{tabular}{lr}\toprule
-Metric & FP32 / INT8\\\midrule
-Validation PPL & 3.19587 / 3.19607\\
-Model-state payload & 300.55 / 75.54 MB\\
-Relative PPL increase & 0.00618\%\\
-Payload reduction & 3.98$\times$\\\bottomrule
+\begin{tabular}{lrr}\toprule
+Metric & FP32 & INT8 hybrid \\\midrule
+Validation PPL & 3.19587 & 3.19628 \\
+Unique model storage & 280.07 MB & 90.87 MB \\
+Validation throughput & 18,941 tok/s & 23,368 tok/s \\
+Peak evaluation VRAM & 450.5 MiB & 515.2 MiB \\
+Linear layers using INT8 GEMM & 0 & 49 \\
+Non-Linear operations & FP32 & FP32 \\\bottomrule
 \end{tabular}
 \end{table}
 
+Table~\ref{tab:int8decode} separates the decode effect from prompt prefill. At contexts 128 and 512, the hybrid INT8 path is slower than the FP32 reference in this run; at 1,024 it is faster. Within the INT8 path, cache/no-cache throughput ratios are 0.938, 0.988, and 1.003, respectively. Thus the measured cache effect is small for this kernel mix, and no general acceleration claim is warranted from three repeats.
+
+\begin{table}[t]
+\caption{SDPA decode throughput on Tesla T4, FP32 reference and native INT8 Linear hybrid. Each run generates 32 tokens after one warm-up; values are tokens/s.}
+\label{tab:int8decode}\centering\scriptsize
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{r|rr|rr}\toprule
+Context & FP32 cache/no-cache & INT8 cache/no-cache & FP32 $R$ & INT8 $R$ \\\midrule
+128 & 68.52 / 66.45 & 38.25 / 40.78 & 1.031 & 0.938 \\
+512 & 67.67 / 34.09 & 39.96 / 40.46 & 1.985 & 0.988 \\
+1,024 & 17.64 / 17.25 & 21.95 / 21.88 & 1.023 & 1.003 \\\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[>=Stealth, block/.style={draw,rounded corners,fill=blue!5,minimum height=0.62cm,text width=5.8cm,align=center,inner sep=3pt,font=\scriptsize}]
+\node[block] (act) at (0,3.3) {FP32 activations, dynamically quantized per token row};
+\node[block] (gemm) at (0,2.3) {CUDA INT8 GEMM with per-output-channel INT8 weights};
+\node[block] (acc) at (0,1.3) {INT32 product accumulation};
+\node[block] (out) at (0,0.3) {Dequantize Linear output back to FP32};
+\draw[->] (act)--(gemm); \draw[->] (gemm)--(acc); \draw[->] (acc)--(out);
+\end{tikzpicture}
+\caption{Native INT8 Linear execution path. Embeddings, normalization, attention, softmax, positional encoding, and residual operations remain FP32.}
+\label{fig:int8-path}
+\end{figure}
+
+\begin{figure}[t]
+\centering\scriptsize
+\textbf{(a) Unique resident model storage}\\[1pt]
+\begin{tikzpicture}[x=0.018cm,y=0.30cm,font=\tiny]
+\draw[->] (0,0)--(330,0) node[right]{MB};
+\foreach \x in {0,100,200,300}{\draw[gray!35] (\x,0)--(\x,2.0);\node[below] at (\x,0){\x};}
+\node[left] at (0,1.4){FP32}; \fill[blue!65] (0,1.2) rectangle (280.07,1.6); \node[right] at (280.07,1.4){280.07};
+\node[left] at (0,0.6){INT8}; \fill[green!60!black] (0,0.4) rectangle (90.87,0.8); \node[right] at (90.87,0.6){90.87};
+\end{tikzpicture}\\[-1pt]
+PPL: 3.19587 (FP32) vs. 3.19628 (INT8 hybrid), relative change +0.01281\%.\\[3pt]
+\textbf{(b) Decode throughput by context}\\[1pt]
+\begin{tikzpicture}[x=0.58cm,y=0.030cm,font=\tiny]
+\draw[->] (0,0)--(7.0,0) node[right]{Context}; \draw[->] (0,0)--(0,82) node[above]{tok/s};
+\foreach \y in {0,20,40,60,80}{\draw[gray!30] (0,\y)--(6.6,\y);\node[left] at (0,\y){\y};}
+\foreach \x/\lab in {1/128,3/512,5/1024}{\node[below] at (\x,0){\lab};}
+\draw[blue!70!black,thick] (1,68.52)--(3,67.67)--(5,17.64); \foreach \x/\y in {1/68.52,3/67.67,5/17.64}{\fill[blue!70!black] (\x,\y) circle (1.5pt);}
+\draw[blue!35,thick,dashed] (1,66.45)--(3,34.09)--(5,17.25); \foreach \x/\y in {1/66.45,3/34.09,5/17.25}{\fill[blue!35] (\x,\y) circle (1.5pt);}
+\draw[orange!85!black,thick] (1,38.25)--(3,39.96)--(5,21.95); \foreach \x/\y in {1/38.25,3/39.96,5/21.95}{\fill[orange!85!black] (\x,\y) circle (1.5pt);}
+\draw[orange!50,thick,dashed] (1,40.78)--(3,40.46)--(5,21.88); \foreach \x/\y in {1/40.78,3/40.46,5/21.88}{\fill[orange!50] (\x,\y) circle (1.5pt);}
+\end{tikzpicture}\\[-1pt]
+\tiny Blue: FP32; orange: native INT8 Linear; solid: cache on; dashed: cache off.
+\caption{Native INT8 results: resident model storage and decode throughput across tested contexts, precision paths, and KV-cache states.}
+\label{fig:int8-results}
+\end{figure}
 \section{Discussion}
 The experiments distinguish four quantities that are often conflated: total stored parameters, active parameters per token, positional context length, and task-specific use of information within that context. MoE increases stored capacity but has no measured advantage in this small configuration. RoPE interpolation extends positional representation but does not replace retrieval supervision. Curriculum fine-tuning produces a strong result on a known synthetic format; that near-perfect accuracy can reflect learning the answer schema and narrow data distribution rather than general retrieval.
 
-The final KV-cache benchmark uses preallocated per-layer buffers. With SDPA, cache throughput is near parity through context 768 and improves 1.542× at context 1,536; manual attention has a larger measured ratio but lower absolute throughput. PTQ provides a favorable storage/quality tradeoff, while native integer inference remains unmeasured.
+The final KV-cache benchmark uses preallocated per-layer buffers. With SDPA, cache throughput is near parity through context 768 and improves 1.542× at context 1,536; manual attention has a larger measured ratio but lower absolute throughput. The hybrid native INT8 Linear path reduces unique resident storage by 67.55\% with a +0.01281\% validation-PPL change; decode throughput depends on context, and INT8 cache/no-cache ratios remain close to parity in this benchmark.
 
-Each value should be interpreted as an observation under its stated protocol, not as an invariant property of the architecture. Dense and MoE are matched by token presentations, not FLOPs; different expert widths, batch sizes, or kernels may alter their ranking. The cache experiment uses one request and does not model concurrency. NIAH fine-tuning changes task supervision as well as the model's exposure to the answer format, so the comparison shows task learning after fine-tuning rather than isolating the effect of RoPE. INT8 evaluation uses dequantized weights and intentionally does not measure an integer kernel. These distinctions limit extrapolation from this prototype to other workloads or models.
+Each value should be interpreted as an observation under its stated protocol, not as an invariant property of the architecture. Dense and MoE are matched by token presentations, not FLOPs; different expert widths, batch sizes, or kernels may alter their ranking. The cache experiment uses one request and does not model concurrency. NIAH fine-tuning changes task supervision as well as the model's exposure to the answer format, so the comparison shows task learning after fine-tuning rather than isolating the effect of RoPE. The native INT8 path uses integer GEMM only for Linear layers; its quality and speed results are specific to the measured Tesla T4 implementation and three-repeat protocol. These distinctions limit extrapolation from this prototype to other workloads or models.
 
 \section{Ethics and Limitations}
 The project uses TinyStories for small-model research and synthetic NIAH examples; it does not collect personal data, recruit human participants, or make decisions about people. NIAH uses generated keys and codes with a constrained output format and contains no user evaluation. The paper does not assess toxicity, bias, privacy, prompt injection, or refusal behavior; it therefore makes no claim that the model is safe for deployment.
 
-Limitations include one primary GPU family, limited training repeats, no multi-seed confidence intervals, a small model scale, PPL measured on an internal TinyStories validation split, and a synthetic single-needle retrieval task. The MoE comparison matches token presentations rather than FLOPs. The cache benchmark measures one request and 256 generated tokens, with seven measured repeats and median reporting. INT8 is not evaluated with an integer kernel, and tokenizer throughput is measured on a prefix-selected sample. These constraints narrow the conclusions and must be addressed before generalizing to natural-document retrieval, concurrent serving, or sensitive applications.
+Limitations include one primary GPU family, limited training repeats, no multi-seed confidence intervals, a small model scale, PPL measured on an internal TinyStories validation split, and a synthetic single-needle retrieval task. The MoE comparison matches token presentations rather than FLOPs. The cache benchmark measures one request and 256 generated tokens, with seven measured repeats and median reporting. The native INT8 benchmark covers a single Tesla T4 configuration with three measured repeats; tokenizer throughput is measured on a prefix-selected sample. These constraints narrow the conclusions and must be addressed before generalizing to natural-document retrieval, concurrent serving, or sensitive applications.
 
 \section{Conclusion}
-MiniGPT-Sys provides an inspectable decoder-only pipeline from byte-level BPE to autoregressive generation, with system experiments for KV caching, MoE, long-context retrieval, and INT8 PTQ. In the measured configuration, Dense outperforms MoE in validation PPL and generation throughput. With SDPA, KV caching is near parity at contexts 128--768 and reaches 1.542× throughput at context 1,536; the manual-attention comparison shows larger ratios but lower absolute throughput. RoPE extension alone does not solve the synthetic retrieval task, whereas curriculum fine-tuning reaches 239/240 held-out exact matches. Weight-only INT8 reduces payload by nearly four times with negligible PPL change after dequantization, but does not establish native INT8 acceleration. These findings support conclusions about the tested prototype and protocols, not general model capability. Future work should include multiple training seeds, out-of-distribution benchmarks, cache optimization, and native low-precision kernels.
+MiniGPT-Sys provides an inspectable decoder-only pipeline from byte-level BPE to autoregressive generation, with system experiments for KV caching, MoE, long-context retrieval, and native INT8 inference. In the measured configuration, Dense outperforms MoE in validation PPL and generation throughput. With SDPA, KV caching is near parity at contexts 128--768 and reaches 1.542× throughput at context 1,536; the manual-attention comparison shows larger ratios but lower absolute throughput. RoPE extension alone does not solve the synthetic retrieval task, whereas curriculum fine-tuning reaches 239/240 held-out exact matches. The hybrid native INT8 Linear path reduces unique resident storage by 67.55\% with a +0.01281\% PPL change; decode throughput is context-dependent, and the measured cache ratios remain close to parity for the INT8 path. These findings support conclusions about the tested prototype and protocols, not general model capability. Future work should include multiple training seeds, out-of-distribution benchmarks, cache optimization, and native low-precision kernels.
 
-\clearpage
 \balance
 \begin{thebibliography}{00}
 \bibitem{vaswani2017attention} A. Vaswani \emph{et al.}, ``Attention is all you need,'' in \emph{Advances in Neural Information Processing Systems}, vol. 30, 2017.

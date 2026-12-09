@@ -105,5 +105,6 @@ def benchmarks():
         "moe": _json_report("benchmark_moe.json"),
         "kv": _json_report("benchmark_kv.json"),
         "int8": _json_report("benchmark_int8.json"),
+        "int8_native": _json_report("benchmark_int8_native_cuda.json"),
         "niah": _json_report("benchmark_niah_v3_comparison.json"),
     }

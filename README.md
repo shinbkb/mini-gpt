@@ -3,9 +3,10 @@
 Dự án xây dựng Decoder-Only Transformer từ đầu bằng PyTorch.
 Project tự cài đặt Decoder-Only Transformer, Byte-Level BPE, Dense/MoE training,
 KV Cache và benchmark hệ thống. Cấu hình mục tiêu hiện tại là Dense ~70M,
-MoE-4 Top-2 ~119M tổng/~72M active, pretraining context 1024; M5 tiếp tục huấn
-luyện context 2048 và M6 đánh giá INT8 weight-only. Các output Kaggle cũ thuộc
-cấu hình trước (54M/context 512), không đại diện cho cấu hình mới.
+MoE-4 Top-2 ~119M total/~72M active, pretraining context 1024; M5 extends
+context to 2048, M9 evaluates synthetic NIAH curriculum training, and M6 covers
+both weight-only PTQ and hybrid native CUDA INT8 Linear inference. Older Kaggle
+outputs from the 54M/context-512 configuration do not represent the current model.
 Kế hoạch: [IMPLEMENTATION_PLAN_VI.md](IMPLEMENTATION_PLAN_VI.md).
 
 ## Cấu trúc
@@ -17,17 +18,21 @@ Kế hoạch: [IMPLEMENTATION_PLAN_VI.md](IMPLEMENTATION_PLAN_VI.md).
 - `notebooks/02_dense_gpt.ipynb`: huấn luyện/generate Dense GPT trên Kaggle.
 - `experiments/`, `reports/`, `artifacts/`: thí nghiệm, báo cáo, output.
 
-M3 benchmark KV cache; M4 train/compare Dense và MoE; M5 fine-tune long context;
-M6 thực hiện INT8 PTQ và ghi rõ giới hạn native INT8 compute.
+M3 benchmarks KV cache; M4 trains and compares Dense/MoE; M5 extends context;
+M9 evaluates curriculum-trained NIAH retrieval; M6 evaluates weight-only PTQ and
+native CUDA INT8 Linear inference. Results and limitations are documented in
+`reports/` and the IEEE paper package under `paper/`.
 
 ## Web demo
 
-The local Mint Glass web app follows the supplied HTML interface and offers text
-generation with the M2 Dense, M4 controlled Dense, M4 MoE-4 Top-2, M5
-long-context, M9 NIAH-curriculum, and M6 weight-only INT8 checkpoints; a
-synthetic NIAH trial; and summaries of saved benchmark reports. It loads one
-checkpoint at a time. INT8 weights are dequantized when loaded, so this is not
-native INT8 inference.
+The local Mint Glass web app offers text generation with Dense, MoE,
+long-context, NIAH-curriculum, legacy weight-only INT8, and hybrid native CUDA
+INT8 checkpoints; a synthetic NIAH trial; and visual summaries of saved
+benchmarks. It loads one checkpoint at a time. Native INT8 runs CUDA INT8 GEMM in
+49 Linear layers; embeddings, normalization, attention, softmax, and residual
+operations remain FP32. It requires a CUDA GPU and a PyTorch build exposing
+`torch._int_mm`; it does not run on CPU. The separate weight-only option
+dequantizes weights to FP32 and is retained as a reference, not native inference.
 
 After placing the downloaded Kaggle checkpoints under the expected `runs/` and
 `reports/` paths (or setting the environment variables below), install the demo
@@ -43,7 +48,9 @@ generation, NIAH, and report panels call the local Python backend. If the M9 run
 `MINIGPT_NIAH_CHECKPOINT=/path/to/tier3_long/best.zip`. Other optional overrides:
 `MINIGPT_DENSE_CHECKPOINT`, `MINIGPT_DENSE_M4_CHECKPOINT`, `MINIGPT_MOE_CHECKPOINT`,
 `MINIGPT_LONG_CONTEXT_CHECKPOINT`, `MINIGPT_INT8_CHECKPOINT`,
-`MINIGPT_TOKENIZER`, and `MINIGPT_DEVICE=auto|cpu|cuda`.
+`MINIGPT_NATIVE_INT8_CHECKPOINT`, `MINIGPT_TOKENIZER`, and
+`MINIGPT_DEVICE=auto|cpu|cuda`. Benchmark reports can be viewed without CUDA;
+text generation with the native INT8 checkpoint requires CUDA.
 
 ## Ubuntu — cài đặt và kiểm tra CPU
 
@@ -187,10 +194,10 @@ python train.py --config configs/long_context.yaml --max-steps 2000 \
   --init-from runs/dense/best.pt --device cuda
 ```
 
-`notebooks/05_long_context_niah.ipynb` thực hiện continued training rồi mới chạy
-NIAH ở context 128/512/1024/2048, needle đầu/giữa/cuối. Kết quả hiện tại là
-0/240; đây là năng lực truy xuất chưa đạt, không phải lỗi benchmark. NIAH tổng
-hợp là diagnostic, không phải thước đo toàn diện về năng lực truy xuất.
+`notebooks/05_long_context_niah.ipynb` performs continued training and evaluates
+NIAH at contexts 128/512/1024/2048 with beginning/middle/end needle positions.
+The saved 0/240 score is the zero-shot baseline before task-specific NIAH
+fine-tuning. Synthetic NIAH is diagnostic, not a comprehensive retrieval measure.
 
 ## M5b — Supervised fine-tuning cho NIAH
 
@@ -216,19 +223,45 @@ python -m experiments.benchmark_context \
   --output reports/benchmark_niah_after.json
 ```
 
-Lần chạy `07_niah_finetune.ipynb` có validation loss giảm nhưng exact-match
-held-out vẫn 0/240. Notebook `08_niah_sft_diagnostics.ipynb` lặp lại cùng ngân
-sách fine-tune để cô lập ảnh hưởng của key format thống nhất và bổ sung
-free-generation validation. Báo cáo lượt mới dùng tên
-`benchmark_niah_sft_v2_*`. NIAH tổng hợp không đo năng lực ngôn ngữ tổng quát.
+The earlier `07_niah_finetune.ipynb` and `08_niah_sft_diagnostics.ipynb` runs
+reduced validation loss but still scored 0/240 held-out exact matches. They are
+retained as diagnostic stages preceding the final curriculum run in M9. Their
+reports use the `benchmark_niah_sft_v2_*` names. Synthetic NIAH does not measure
+general language ability.
 
-## M6 — INT8 weight-only PTQ
+## M6 — Weight-only and native CUDA INT8
+
+The command below runs the weight-only PTQ reference. It stores INT8 weights,
+then dequantizes them to FP32 for evaluation; its throughput is not native INT8
+performance.
 
 ```bash
 python -m experiments.benchmark_int8 --checkpoint runs/dense/best.pt \
   --validation-tokens artifacts/validation_tokens.pt --output reports/benchmark_int8.json
 ```
 
-Script lưu checkpoint weight-only INT8 và so PPL/storage. Đánh giá dequantize trọng
-số về FP32 để đo sai khác chất lượng; throughput đó không phải native INT8 speed.
-Notebook `06_int8.ipynb` điều phối benchmark trên Kaggle.
+Notebook `06_int8.ipynb` also evaluates the final hybrid native CUDA path. It
+quantizes activations dynamically per token row, stores per-output-channel INT8
+Linear weights, performs `torch._int_mm` with INT32 accumulation, and converts
+Linear outputs back to FP32. Forty-nine Linear layers use INT8 GEMM; other model
+operations remain FP32. In the saved Tesla T4 run, unique resident model storage
+falls from 280.07 MB to 90.87 MB (67.55% lower), with validation PPL changing
+from 3.19587 to 3.19628 (+0.01281%). Decode throughput depends on context and
+does not show a general speedup. The native path requires a compatible CUDA GPU;
+CPU inference is unsupported.
+
+The report is `reports/benchmark_int8_native_cuda.json`; the serialized model
+artifact is `reports/benchmark_int8_native_cuda.zip` after downloading the Kaggle
+output. Set `MINIGPT_NATIVE_INT8_CHECKPOINT` if it is stored elsewhere. The large
+model artifact is excluded from Git by the checkpoint/archive ignore rules;
+retain it as a Kaggle or external project artifact rather than committing it.
+
+## M9 — Final synthetic NIAH result
+
+`notebooks/09_niah_curriculum.ipynb` fine-tunes the Dense long-context model on
+synthetic key/code retrieval examples and evaluates held-out keys. The saved
+comparison in `reports/benchmark_niah_v3_comparison.json` records 239/240 exact
+matches (99.58%) after curriculum fine-tuning versus 0/240 for the zero-shot
+baseline. This result applies to the tested synthetic format and does not
+establish general-purpose or natural-document retrieval ability. The web app's
+NIAH tab runs one illustrative sample, not the 240-query benchmark.
