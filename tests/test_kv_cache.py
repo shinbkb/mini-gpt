@@ -65,6 +65,31 @@ def test_preallocated_cache_reuses_storage_and_matches_full_forward():
         cache.update(0, torch.zeros(1, 3, 17, 8), torch.zeros(1, 3, 17, 8))
 
 
+def test_manual_attention_matches_sdpa_with_and_without_cache():
+    model = tiny_model()
+    tokens = torch.randint(0, model.config.vocab_size, (1, 9))
+    with torch.inference_mode():
+        sdpa_logits = model(tokens)
+        for block in model.blocks:
+            block.attention.backend = "manual"
+        manual_logits = model(tokens)
+        torch.testing.assert_close(manual_logits, sdpa_logits, rtol=2e-5, atol=2e-6)
+
+        sdpa_cache = KVCache(model.config.n_layers, max_length=16)
+        for block in model.blocks:
+            block.attention.backend = "sdpa"
+        sdpa_prefill = model(tokens[:, :5], cache=sdpa_cache)
+        sdpa_next = model(tokens[:, 5:6], cache=sdpa_cache)
+
+        manual_cache = KVCache(model.config.n_layers, max_length=16)
+        for block in model.blocks:
+            block.attention.backend = "manual"
+        manual_prefill = model(tokens[:, :5], cache=manual_cache)
+        manual_next = model(tokens[:, 5:6], cache=manual_cache)
+    torch.testing.assert_close(manual_prefill, sdpa_prefill, rtol=2e-5, atol=2e-6)
+    torch.testing.assert_close(manual_next, sdpa_next, rtol=2e-5, atol=2e-6)
+
+
 def test_forward_use_cache_returns_reusable_cache():
     model = tiny_model()
     tokens = torch.randint(0, model.config.vocab_size, (1, 4))
@@ -124,6 +149,9 @@ def test_kv_benchmark_extends_context_with_rope_scaling_and_skips_above_limit():
     assert all(row["skipped_contexts"] == [24] for row in rows)
     assert rows[1]["cache"]["generated_tokens"] == 3
     assert rows[1]["cache"]["tokens_per_second"] > 0
+    assert set(rows[1]["backend_speedups"]) == {"manual", "sdpa"}
+    assert rows[1]["manual"]["cache"]["tokens_per_second"] > 0
+    assert rows[1]["sdpa"]["no_cache"]["tokens_per_second"] > 0
     # A long-context measurement must not leave the model in scaled mode.
     assert model.config.rope_scaling_factor == 1.0
     assert all(block.attention.rope_scaling_factor == 1.0 for block in model.blocks)

@@ -160,11 +160,12 @@ python evaluate.py --checkpoint runs/tiny/best.pt --tokens artifacts/validation_
 # So sánh cache/no-cache; cache dùng buffer cấp phát trước, mặc định 1 warm-up/3 lượt đo.
 python -m experiments.benchmark_kv --checkpoint runs/dense/best.pt \
   --contexts 128 512 1024 2048 --new-tokens 16 --warmup 1 --repeats 3 \
-  --precision fp16 --device auto
+  --backends manual sdpa --precision fp16 --device auto
 ```
 
-Benchmark ghi riêng prefill/first-token latency và decode latency mỗi token;
-đồng thời xuất JSON, CSV và SVG vào `reports/benchmark_kv.*`.
+Benchmark chạy ma trận 2×2 giữa attention Manual/SDPA và KV Cache bật/tắt;
+ghi riêng prefill/first-token latency, decode latency mỗi token và VRAM. Kết quả
+được xuất thành JSON, CSV và SVG trong `reports/benchmark_kv.*`.
 
 Trainer ghi validation loss/perplexity, tokens/s, peak VRAM và lưu `last.pt`,
 `best.pt`, `metrics.jsonl`. Resume bằng `--resume runs/tiny/last.pt`.
