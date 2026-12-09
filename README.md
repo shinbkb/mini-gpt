@@ -159,13 +159,11 @@ python evaluate.py --checkpoint runs/tiny/best.pt --tokens artifacts/validation_
 
 # So sánh cache/no-cache; cache dùng buffer cấp phát trước, mặc định 1 warm-up/3 lượt đo.
 python -m experiments.benchmark_kv --checkpoint runs/dense/best.pt \
-  --contexts 128 512 1024 2048 --new-tokens 16 --warmup 1 --repeats 3 \
+  --contexts 128 512 768 1536 --new-tokens 256 --warmup 1 --repeats 7 \
   --backends manual sdpa --precision fp16 --device auto
 ```
 
-Benchmark chạy ma trận 2×2 giữa attention Manual/SDPA và KV Cache bật/tắt;
-ghi riêng prefill/first-token latency, decode latency mỗi token và VRAM. Kết quả
-được xuất thành JSON, CSV và SVG trong `reports/benchmark_kv.*`.
+Benchmark M3 cuối cùng dùng checkpoint Dense M2, Tesla T4, FP16, context 128/512/768/1536 và sinh 256 token; một warm-up, bảy lượt đo, báo cáo median. Ma trận 2×2 so sánh attention Manual/SDPA và KV Cache bật/tắt; JSON/CSV ghi riêng first-token latency, TPOT, throughput, VRAM đỉnh và RoPE factor. Artifact hiện tại nằm trong `reports/benchmark_kv.*`.
 
 Trainer ghi validation loss/perplexity, tokens/s, peak VRAM và lưu `last.pt`,
 `best.pt`, `metrics.jsonl`. Resume bằng `--resume runs/tiny/last.pt`.

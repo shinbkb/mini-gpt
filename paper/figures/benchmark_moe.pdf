@@ -1,0 +1,103 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 600 360] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>
+endobj
+5 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>
+endobj
+6 0 obj
+<< /Length 1501 >>
+stream
+1.000 1.000 1.000 rg
+0 0 600 360 re f
+0.063 0.165 0.263 rg
+BT /F2 18 Tf 1 0 0 1 165.27 330.00 Tm (MoE expert routing distribution) Tj ET
+0.851 0.886 0.925 RG
+0.8 w
+[] 0 d
+65 75.0 m 575 75.0 l S
+[] 0 d
+0.200 0.306 0.408 rg
+BT /F1 11 Tf 1 0 0 1 35.10 71.00 Tm (0.00) Tj ET
+0.851 0.886 0.925 RG
+0.8 w
+[] 0 d
+65 127.5 m 575 127.5 l S
+[] 0 d
+0.200 0.306 0.408 rg
+BT /F1 11 Tf 1 0 0 1 35.10 123.50 Tm (0.25) Tj ET
+0.851 0.886 0.925 RG
+0.8 w
+[] 0 d
+65 180.0 m 575 180.0 l S
+[] 0 d
+0.200 0.306 0.408 rg
+BT /F1 11 Tf 1 0 0 1 35.10 176.00 Tm (0.50) Tj ET
+0.851 0.886 0.925 RG
+0.8 w
+[] 0 d
+65 232.5 m 575 232.5 l S
+[] 0 d
+0.200 0.306 0.408 rg
+BT /F1 11 Tf 1 0 0 1 35.10 228.50 Tm (0.75) Tj ET
+0.851 0.886 0.925 RG
+0.8 w
+[] 0 d
+65 285.0 m 575 285.0 l S
+[] 0 d
+0.200 0.306 0.408 rg
+BT /F1 11 Tf 1 0 0 1 35.10 281.00 Tm (1.00) Tj ET
+0.322 0.400 0.478 RG
+0.9 w
+[] 0 d
+65 75 m 65 285 l S
+[] 0 d
+0.322 0.400 0.478 RG
+0.9 w
+[] 0 d
+65 75 m 575 75 l S
+[] 0 d
+0.157 0.475 0.725 rg
+89 75 72 17.43 re f
+0.141 0.231 0.325 rg
+BT /F1 12 Tf 1 0 0 1 100.64 53.00 Tm (Expert 0) Tj ET
+0.157 0.475 0.725 rg
+219 75 72 69.93 re f
+0.141 0.231 0.325 rg
+BT /F1 12 Tf 1 0 0 1 230.64 53.00 Tm (Expert 1) Tj ET
+0.157 0.475 0.725 rg
+349 75 72 52.5 re f
+0.141 0.231 0.325 rg
+BT /F1 12 Tf 1 0 0 1 360.64 53.00 Tm (Expert 2) Tj ET
+0.157 0.475 0.725 rg
+479 75 72 69.93 re f
+0.141 0.231 0.325 rg
+BT /F1 12 Tf 1 0 0 1 490.64 53.00 Tm (Expert 3) Tj ET
+0.141 0.231 0.325 rg
+BT /F1 12 Tf 1 0 0 1 230.66 30.00 Tm (Top-2 routing share (observed)) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000015 00000 n 
+0000000064 00000 n 
+0000000121 00000 n 
+0000000257 00000 n 
+0000000354 00000 n 
+0000000456 00000 n 
+trailer
+<< /Size 7 /Root 1 0 R >>
+startxref
+2009
+%%EOF
