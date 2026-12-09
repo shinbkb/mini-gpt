@@ -24,31 +24,43 @@ def _sync(device: torch.device) -> None:
 
 @torch.inference_mode()
 def _run(model: GPT, prompt: torch.Tensor, new_tokens: int, use_cache: bool,
-         device: torch.device) -> dict:
-    cache = KVCache(model.config.n_layers) if use_cache else None
+         device: torch.device, cache_dtype: torch.dtype | None = None) -> dict:
     max_context = int(model.config.block_size * model.config.rope_scaling_factor)
     if device.type == "cuda":
         torch.cuda.reset_peak_memory_stats(device)
+    cache = KVCache(model.config.n_layers, max_length=max_context) if use_cache else None
+    if cache is not None:
+        cache.preallocate(prompt.shape[0], model.config.n_heads,
+                          model.config.d_model // model.config.n_heads,
+                          device=device,
+                          dtype=(cache_dtype if cache_dtype is not None
+                                 else next(model.parameters()).dtype))
+    prompt_length = prompt.shape[1]
+    # Avoid repeatedly copying the growing output sequence with torch.cat.
+    output = torch.empty((prompt.shape[0], prompt_length + new_tokens),
+                         dtype=prompt.dtype, device=prompt.device)
+    output[:, :prompt_length].copy_(prompt)
     _sync(device)
     started = time.perf_counter()
     logits = model(prompt, cache=cache) if use_cache else model(prompt)
     _sync(device)
     first_token_seconds = time.perf_counter() - started
-    generated = torch.cat((prompt, logits[:, -1].argmax(-1, keepdim=True)), dim=1)
+    output[:, prompt_length:prompt_length + 1].copy_(logits[:, -1].argmax(-1, keepdim=True))
 
     _sync(device)
     started = time.perf_counter()
-    for _ in range(max(0, new_tokens - 1)):
+    for step in range(max(0, new_tokens - 1)):
+        prefix_length = prompt_length + step + 1
         if use_cache:
             if len(cache) >= max_context:
                 # Match model.generate's sliding-window behavior once context is full.
                 cache.clear()
-                logits = model(generated[:, -max_context:], cache=cache)
+                logits = model(output[:, prefix_length - max_context:prefix_length], cache=cache)
             else:
-                logits = model(generated[:, -1:], cache=cache)
+                logits = model(output[:, prefix_length - 1:prefix_length], cache=cache)
         else:
-            logits = model(generated[:, -max_context:])
-        generated = torch.cat((generated, logits[:, -1].argmax(-1, keepdim=True)), dim=1)
+            logits = model(output[:, max(0, prefix_length - max_context):prefix_length])
+        output[:, prefix_length:prefix_length + 1].copy_(logits[:, -1].argmax(-1, keepdim=True))
     _sync(device)
     decode_seconds = time.perf_counter() - started
     return {
@@ -60,8 +72,8 @@ def _run(model: GPT, prompt: torch.Tensor, new_tokens: int, use_cache: bool,
     }
 
 
-def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 64,
-              warmup: int = 2, repeats: int = 5, seed: int = 42,
+def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 16,
+              warmup: int = 1, repeats: int = 3, seed: int = 42,
               precision: str = "fp32", device: torch.device | None = None,
               max_rope_scaling_factor: float = 2.0) -> list[dict]:
     """Measure cache on/off; extend beyond the trained window with RoPE scaling."""
@@ -98,11 +110,16 @@ def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 64,
             for mode, use_cache in (("cache", True), ("no_cache", False)):
                 for _ in range(warmup):
                     with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
-                        _run(model, prompt, new_tokens, use_cache, device)
+                        _run(model, prompt, new_tokens, use_cache, device,
+                             cache_dtype=(autocast_dtype if autocast_dtype is not None
+                                          else next(model.parameters()).dtype))
                 measurements = []
                 for _ in range(repeats):
                     with torch.autocast(device.type, dtype=autocast_dtype, enabled=autocast_dtype is not None):
-                        measurements.append(_run(model, prompt, new_tokens, use_cache, device))
+                        measurements.append(_run(
+                            model, prompt, new_tokens, use_cache, device,
+                            cache_dtype=(autocast_dtype if autocast_dtype is not None
+                                         else next(model.parameters()).dtype)))
                 row[mode] = {
                     key: statistics.median(item[key] for item in measurements)
                     for key in measurements[0]
@@ -120,10 +137,10 @@ def benchmark(model: GPT, *, contexts: list[int], new_tokens: int = 64,
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--checkpoint", required=True)
-    parser.add_argument("--contexts", nargs="+", type=int, default=[128, 512, 1024])
-    parser.add_argument("--new-tokens", type=int, default=64)
-    parser.add_argument("--warmup", type=int, default=2)
-    parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--contexts", nargs="+", type=int, default=[128, 512, 1024, 2048])
+    parser.add_argument("--new-tokens", type=int, default=16)
+    parser.add_argument("--warmup", type=int, default=1)
+    parser.add_argument("--repeats", type=int, default=3)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--max-rope-scaling-factor", type=float, default=2.0,
                         help="maximum linear RoPE scaling for prompts beyond checkpoint block_size")

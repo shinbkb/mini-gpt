@@ -157,10 +157,14 @@ python -m src.inference.generate --checkpoint runs/tiny/best.pt \
   --tokenizer artifacts/tokenizer.json --prompt "Once upon a time"
 python evaluate.py --checkpoint runs/tiny/best.pt --tokens artifacts/validation_tokens.pt
 
-# So sánh cache/no-cache ở các context được checkpoint 1024 hỗ trợ.
+# So sánh cache/no-cache; cache dùng buffer cấp phát trước, mặc định 1 warm-up/3 lượt đo.
 python -m experiments.benchmark_kv --checkpoint runs/dense/best.pt \
-  --contexts 128 512 1024 --precision fp16 --device auto
+  --contexts 128 512 1024 2048 --new-tokens 16 --warmup 1 --repeats 3 \
+  --precision fp16 --device auto
 ```
+
+Benchmark ghi riêng prefill/first-token latency và decode latency mỗi token;
+đồng thời xuất JSON, CSV và SVG vào `reports/benchmark_kv.*`.
 
 Trainer ghi validation loss/perplexity, tokens/s, peak VRAM và lưu `last.pt`,
 `best.pt`, `metrics.jsonl`. Resume bằng `--resume runs/tiny/last.pt`.

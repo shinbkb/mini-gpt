@@ -94,7 +94,7 @@ class GPT(nn.Module):
         if input_ids.shape[1] == 0 or input_ids.shape[1] > max_context:
             raise ValueError("input sequence length exceeds block_size * RoPE scaling factor")
         if use_cache and cache is None:
-            cache = KVCache(self.config.n_layers)
+            cache = KVCache(self.config.n_layers, max_length=max_context)
         if cache is not None and len(cache) + input_ids.shape[1] > max_context:
             raise ValueError("cached sequence length exceeds block_size * RoPE scaling factor")
         position_offset = len(cache) if cache is not None else 0
@@ -139,29 +139,34 @@ class GPT(nn.Module):
         max_context = int(self.config.block_size * self.config.rope_scaling_factor)
         if input_ids.shape[1] > max_context:
             raise ValueError("prompt length exceeds configured RoPE-scaled context")
-        output = input_ids
-        cache = KVCache(self.config.n_layers) if use_cache else None
+        prompt_length = input_ids.shape[1]
+        output = torch.empty((input_ids.shape[0], prompt_length + max_new_tokens),
+                             dtype=input_ids.dtype, device=input_ids.device)
+        output[:, :prompt_length].copy_(input_ids)
+        output_length = prompt_length
+        cache = KVCache(self.config.n_layers, max_length=max_context) if use_cache else None
         cached_length = 0
         for _ in range(max_new_tokens):
             if use_cache:
                 if cached_length >= max_context:
                     # Sliding-window generation changes RoPE positions back to zero.
                     cache.clear()
-                    context = output[:, -max_context:]
+                    context = output[:, output_length - max_context:output_length]
                     logits = self(context, cache=cache)[:, -1, :] / temperature
-                    cached_length = output.shape[1]
+                    cached_length = output_length
                 else:
-                    context = output[:, cached_length:]
+                    context = output[:, cached_length:output_length]
                     logits = self(context, cache=cache)[:, -1, :] / temperature
-                    cached_length = output.shape[1]
+                    cached_length = output_length
             else:
-                context = output[:, -max_context:]
+                context = output[:, max(0, output_length - max_context):output_length]
                 logits = self(context)[:, -1, :] / temperature
             if top_k is not None:
                 cutoff = torch.topk(logits, top_k, dim=-1).values[:, -1, None]
                 logits = logits.masked_fill(logits < cutoff, float("-inf"))
             next_token = torch.multinomial(torch.softmax(logits, -1), 1, generator=generator)
-            output = torch.cat((output, next_token), dim=1)
+            output[:, output_length:output_length + 1].copy_(next_token)
+            output_length += 1
             if eos_id is not None and torch.all(next_token == eos_id):
                 break
-        return output
+        return output[:, :output_length]

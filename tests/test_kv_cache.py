@@ -43,6 +43,28 @@ def test_cached_incremental_logits_match_full_forward_with_rope_offsets():
     assert all(layer.key.shape == (2, 3, 11, 8) for layer in cache.layers)
 
 
+def test_preallocated_cache_reuses_storage_and_matches_full_forward():
+    model = tiny_model()
+    tokens = torch.randint(0, model.config.vocab_size, (1, 11))
+    cache = KVCache(model.config.n_layers, max_length=16)
+    with torch.inference_mode():
+        full_logits = model(tokens)
+        cached_prefill = model(tokens[:, :7], cache=cache)
+        first_storage = cache.layers[0].key.untyped_storage().data_ptr()
+        for position in range(7, tokens.shape[1]):
+            step_logits = model(tokens[:, position:position + 1], cache=cache)
+            torch.testing.assert_close(step_logits[:, -1], full_logits[:, position],
+                                       rtol=2e-5, atol=2e-6)
+    torch.testing.assert_close(cached_prefill, full_logits[:, :7], rtol=1e-5, atol=1e-6)
+    assert len(cache) == tokens.shape[1]
+    assert cache.layers[0].key.untyped_storage().data_ptr() == first_storage
+    cache.clear()
+    assert len(cache) == 0
+    assert cache._buffers[0][0].untyped_storage().data_ptr() == first_storage
+    with pytest.raises(ValueError, match="capacity"):
+        cache.update(0, torch.zeros(1, 3, 17, 8), torch.zeros(1, 3, 17, 8))
+
+
 def test_forward_use_cache_returns_reusable_cache():
     model = tiny_model()
     tokens = torch.randint(0, model.config.vocab_size, (1, 4))
